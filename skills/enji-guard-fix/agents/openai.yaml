@@ -1,0 +1,4 @@
+interface:
+  display_name: "Fix Enji Guard Findings"
+  short_description: "Turn Enji Guard findings into a reviewed pull request"
+  default_prompt: "Use $enji-guard-fix to fix the most important Enji Guard findings in this repository."
