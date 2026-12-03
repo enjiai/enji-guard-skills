@@ -22,14 +22,16 @@ One file, `.enji-guard/fix-memory.json`, at the repository root, in one of two p
   in the main working tree, the first entry of `git worktree list`, even when the work happens
   in another worktree.
 
-To find memory, look for the private file first. Otherwise shared memory exists when
-`git cat-file -e origin/<base>:.enji-guard/fix-memory.json` succeeds, and is read with
-`git show` from there, not from whatever branch is checked out. For a team that does not
-merge into the base first, the branch most merged pull requests go to can hold a newer copy
-(repository.md, "Where the pull request goes"): use the copy with the later `run`. Neither,
-once the base branch
-is certain, means a first run: the default mode opens its first stop with "The first-run
-question" below.
+To find memory, check git first: shared memory exists when
+`git cat-file -e origin/<base>:.enji-guard/fix-memory.json` succeeds, and is always read with
+`git show` from there (never from the working tree on disk, where `git pull` also places the
+tracked file). For a team that does not merge into the base first, the branch most merged pull
+requests go to can hold a newer copy (repository.md, "Where the pull request goes"): use the
+copy with the later `run`. Private memory exists only when no branch holds the tracked file and
+the main working tree has `.enji-guard/.gitignore` alongside `.enji-guard/fix-memory.json`. If
+both exist — a tracked file on `origin/<base>` and a local `.enji-guard/.gitignore` — tell the
+user before writing and ask which placement to keep. Neither, once the base branch is certain,
+means a first run: the default mode opens its first stop with "The first-run question" below.
 
 When memory is written:
 
@@ -96,23 +98,48 @@ name where this version would write a URL or a merge commit is read as before: t
 finds the pull request by its branch.
 
 Do not type the file by hand: with twenty records that goes wrong. Keep the records as data
-during the run, with the keys in the order of the tables, and print them with a JSON
-serializer, each record compact on its own line. Any language on the machine will do. In
-Python, reading the whole memory as ordinary JSON from standard input:
+during the run and format them with a script that enforces the key order of the tables below,
+fills omitted fields with `null` or `[]`, sorts `files`, and checks the invariants under
+"Statuses". Any language on the machine will do. In Python, reading the whole memory as
+ordinary JSON from standard input:
 
 ```python
 import json, sys
+
+REPO = ("project_id", "repo_id", "name", "base", "target")
+AUDIT = ("action_key", "latest", "date", "commit", "score", "survey", "reports")
+FINDING = ("key", "title", "level", "severity", "status", "files", "seen", "reviewed", "proof", "note", "fix")
+STATUSES = {"unchecked", "ready", "fixed", "resolved", "needs-human", "parked", "noise", "refuted", "declined"}
+
 m = json.load(sys.stdin)
+if m.get("version") != 1:
+    raise SystemExit(f"unsupported memory version: {m.get('version')}")
+pick = lambda r, ks: {k: r.get(k) for k in ks}
 line = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
-rows = lambda rs, k: [",\n".join(line(r) for r in sorted(rs, key=lambda r: r[k].encode()))] if rs else []
-out = ['{"version":1,"run":%s,' % line(m["run"]), '"repository":%s,' % line(m["repository"]),
-       '"audits":[', *rows(m["audits"], "action_key"), '],',
-       '"findings":[', *rows(m["findings"], "key"), ']}']
+audits = []
+for a in sorted(m.get("audits") or [], key=lambda r: r["action_key"].encode()):
+    ar = pick(a, AUDIT)
+    ar["reports"] = ar["reports"] or []
+    audits.append(ar)
+findings = []
+for f in sorted(m.get("findings") or [], key=lambda r: r["key"].encode()):
+    r = pick(f, FINDING)
+    r["files"] = sorted(set(r["files"] or []))
+    r["seen"] = r["seen"] or []
+    if r["status"] not in STATUSES:
+        raise SystemExit(f"{r['key']}: invalid status {r['status']!r}")
+    if r["status"] in ("ready", "needs-human", "parked") and not r["proof"]:
+        raise SystemExit(f"{r['key']}: {r['status']} requires proof")
+    if r["status"] == "declined" and not r["note"]:
+        raise SystemExit(f"{r['key']}: declined requires note")
+    findings.append(r)
+rows = lambda rs: [",\n".join(line(r) for r in rs)] if rs else []
+out = [f'{{"version":1,"run":{line(m["run"])},', f'"repository":{line(pick(m["repository"], REPO))},',
+       '"audits":[', *rows(audits), '],', '"findings":[', *rows(findings), ']}']
 sys.stdout.write("\n".join(out) + "\n")
 ```
 
-Then parse the result once with whatever is at hand (`python3 -m json.tool`, `jq .`,
-`node -e`) and check the three rules under "Statuses".
+Without Python, apply the same key order, defaults and invariant checks with `jq` or `node`.
 
 The `repository` record:
 
@@ -260,9 +287,11 @@ Step 0 found the pull request of an earlier run closed without merging. That is 
 to its batch, and with shared memory that run's verdicts never reached the base branch.
 
 Handle such a branch once. With shared memory: only if its run ID is later than `run` in the
-memory on the base branch, or there is none; this run then writes its own, later `run`. With
-private memory: only while a record's `fix` still names it, by URL or by branch. With several
-such branches, take the newest.
+memory on the base branch, or there is none; this run then writes its own, later `run`. When
+that closed pull request was a memory-only one (`-memory`), `auto` stops and asks for an
+attended run instead of opening the same memory-only pull request again. With private memory:
+only while a record's `fix` still names it, by URL or by branch. With several such branches,
+take the newest.
 
 1. With shared memory, fetch the branch by name
    (`git fetch origin <branch>:refs/remotes/origin/<branch>`), take the file from it with
@@ -279,10 +308,11 @@ such branches, take the newest.
    Suggest deleting the branch.
 
 If the branch is gone as well, shared memory of that run cannot be recovered. With a host CLI
-such pull requests show in `gh pr list --state closed --json headRefName,mergedAt` as unmerged
-ones whose branch name carries a run ID later than `run`. The default mode tells the user that
-the triage will be repeated. `auto` stops and asks for an attended run, so that it does not
-open the same pull request again.
+such pull requests show in
+`gh pr list --state closed --search "head:enji-guard-fix" --limit 100 --json headRefName,mergedAt`
+as unmerged ones whose branch name carries a run ID later than `run`. The default mode tells
+the user that the triage will be repeated. `auto` stops and asks for an attended run, so that
+it does not open the same pull request again.
 
 ## A branch kept local
 
@@ -349,8 +379,11 @@ before it.
      to keep waiting or to drop it. A new advisory is shown, does not block the push, and is
      a candidate of the next run. After the user's yes, with shared memory add the memory
      commit as step 6 does, a new one even when a refused push left an older one on the
-     branch; then go to steps 7 and 8 with this branch: no triage, no other batch. Its records become `fixed` when the pull request is open. On
-     a no, the branch waits;
+     branch; because `HEAD` is detached, push `HEAD:refs/heads/<branch>` in step 7 (moving the
+     local `<branch>` ref with `git branch -f <branch> HEAD` only when the user does not have
+     `<branch>` checked out), then go to steps 7 and 8 with this branch: no triage, no other
+     batch. Its records become `fixed` when the pull request is open. On a no, the branch
+     waits;
    - **keep waiting** — the run triages and takes answers to decisions, and ships nothing.
      Steps 2 and 3 leave the records of the branch alone: they keep their status and `fix`.
      Their `seen`, `files` and `severity` are still brought up to date from new reports, as
@@ -375,7 +408,8 @@ reports and neither is the one named in `seen`: the two newest reports read no l
 finding. Memory then stays the size of the current reports, not of the whole history. Records
 with any other status are never removed.
 
-A record raised by the advisory check, with its empty `seen`, lives by the lockfile and not
-by reports. In step 2 of every run look at the lockfile on the base branch: once it no longer
-holds a version in the range written in `note`, a `fixed` record is `resolved`, and a record
-with any other status except `declined` is removed. No re-run is offered on its account.
+A record raised by the advisory check, with its empty `seen`, lives by its lockfile (recorded
+in `files`) and not by reports. In step 2 of every run look at that lockfile on the base
+branch: once it no longer holds a version in the range written in `note`, a `fixed` record is
+`resolved`, and a record with any other status except `declined` is removed. No re-run is
+offered on its account.

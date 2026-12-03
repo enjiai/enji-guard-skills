@@ -87,11 +87,15 @@ range: first moving only the package the finding names, by a patch release or an
 and only then moving its parent. The narrowest update that works is the fix, whatever the
 report suggests.
 
-**How to measure.** Before the plan, resolve the update without installing anything, and
-compare the lockfile before and after. Do it in the worktree, or in `dry` in a temporary copy
-of the manifest and the lockfile taken from `origin/<base>` with `git show`, outside the
-repository; for npm, `npm install --package-lock-only --ignore-scripts`. This is reading in
-the sense of "Run only what is local": nothing in the repository changes.
+**How to measure.** A repository can have several manifests and lockfiles across
+subdirectories: resolve and measure in the one that owns the dependency. Before the plan,
+resolve the update without installing anything, and compare that lockfile before and after. Do
+it in the worktree, or in `dry` in a temporary copy outside the repository taken from
+`origin/<base>` with `git show`, preserving relative directory paths and including workspace
+member manifests (such as `packages/*/package.json`, `pnpm-workspace.yaml` or workspace
+`Cargo.toml` files) so workspace packages are not dropped from the lockfile; for npm,
+`npm install --package-lock-only --ignore-scripts`. This is reading in the sense of "Run only
+what is local": nothing in the repository changes.
 
 1. Count the packages, once per name, whose locked version changes or that are added or
    removed, leaving out those the lockfile marks as development-only. Where the lockfile does

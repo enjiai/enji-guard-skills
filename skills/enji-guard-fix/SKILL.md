@@ -17,7 +17,7 @@ compatibility: >-
   Needs git, a repository connected to an Enji Guard project, and the
   Enji Guard MCP server (https://guard.enji.ai/mcp) connected in the agent.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Fix Enji Guard findings
@@ -108,9 +108,9 @@ on. Two modes named, or any doubt: `dry`.
   call for a merge, a push to the base branch or a force-push, stop and tell the user. A yes
   given during a run lifts no limit either: what a limit forbids, the user does themselves.
 - **The user's checkout is not yours.** They may be editing it while the run goes on, so all
-  work happens in the run's own worktree. No `git stash`, `git reset --hard`, `git clean` or
-  `git checkout -- .` anywhere; commit only paths this run changed, and delete only files you
-  created, by name.
+  work happens in the run's own worktree. No `git stash`, `git reset --hard`, `git clean`,
+  `git checkout -- .` or `rm -rf`; remove a worktree only with `git worktree remove` (never
+  `--force`), commit only paths this run changed, and delete only files you created, by name.
 - **Run only what is local.** No project command that needs production credentials or reaches
   a service outside this machine: a foreign test suite can send real requests. Reading is not
   such a command, in any mode: git and host CLI queries, public package registries and
@@ -180,10 +180,10 @@ A stop in this step is one line: why, and what the user should do. Nothing is wr
    (pull-request.md, "Pull requests of earlier runs"). Open: follow up on its reviews and
    failed checks after the user's yes, or stop with one line when there is nothing to answer.
    Merged: go on. Closed unmerged: the user's "no". A branch with no pull request: settle it.
-5. **Working copy.** Create the run's worktree,
-   `git worktree add ../<repository>-enji-guard-fix-<run ID> origin/<base>`, and do all
-   reading, checks and edits there; remove it whenever the run ends. In `dry` create nothing:
-   read with `git show` and `git grep` against `origin/<base>`.
+5. **Working copy.** Create `$(dirname "$(git rev-parse --show-toplevel)")/<repository>-enji-guard-fix-<run ID>`
+   (or under `${TMPDIR:-/tmp}` when that parent directory is not writable) with
+   `git worktree add <path> origin/<base>`, do all work there, and remove it at the end with
+   `git worktree remove`. In `dry` create nothing: read `origin/<base>` with `git show` and `git grep`.
 6. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
    template and the CI configuration: how tests, linters and builds are run, how branches,
    commits and pull requests are named, what is off limits, and which branch pull requests
@@ -204,8 +204,9 @@ A stop in this step is one line: why, and what the user should do. Nothing is wr
    the audited branch and commit, and the audit's `survey` for memory: `high` when those bytes
    show a Critical or High label on any finding — in the summary's count, a findings row or a
    checklist item; `none` when the summary says there is none; `silent` otherwise. If the
-   reports were taken from a branch other than the base, that branch is the base: start
-   step 0 again with it. If they disagree with each other, ask; `auto` stops. Still no memory
+   reports were taken from another branch, that branch is the base: fetch `origin/<base>`, switch
+   the run's worktree in place when not in `dry` (`git checkout --detach origin/<base>`), and
+   repeat steps 0.1–0.2, 0.4 and 0.6. If reports disagree, ask; `auto` stops. Still no memory
    once the base is certain: a first run. `auto` stops, `dry` goes on without and asks nothing
    about memory, and the default mode asks where to keep it at its first stop.
 4. **Read in full, most harmful first.** Scores of different audits do not compare, so the
@@ -328,8 +329,8 @@ numbered.
 | not enough data | `unchecked`, with `reviewed` set | `note` says what is missing and what would settle it; shown under "Could not verify". Not verified again until its `files` change or the user supplies what was missing: a check repeated without new data returns the same nothing |
 
 Stop when the candidates run out, or after fifteen verifications unless the user asks for
-more. Stop earlier once the batch is full — one size M fix or five size S fixes — and every
-Critical and High finding of the reports read this run has a verdict. What was not reached
+more. Stop earlier once a shippable batch is full — one size M fix or five size S fixes — and
+every Critical and High finding of the reports read this run has a verdict. What was not reached
 stays `unchecked` and is reported as a count, with Critical and High listed by title.
 
 ## Step 4. Gates
@@ -426,7 +427,7 @@ or read. A user who only wants to say yes or no reads no further. Below that, in
    words, who feels it, what proves it, the options and your recommendation; say how many more
    are waiting. Findings that hang on the same open fact about the project are one entry: the
    question, how many findings wait on it, and what each answer leads to;
-5. **Could not verify** — what is missing and what would settle it;
+5. **Could not verify** — from this run and from memory (`unchecked` with `reviewed` set): what is missing and what would settle it;
 6. the reports not read this run, each with its `survey` in words, and the Critical and High
    findings not reached.
 
@@ -486,8 +487,8 @@ Reviews come after the run has ended: the next run finds the pull request open a
    pull request of its own with that one file, on the branch `enji-guard-fix/<run ID>-memory`:
    ask the user; `auto` opens it. If the user declines, the verdicts live only in this run's
    report. A run cut short after step 1 still does this when it can.
-2. **Tidy up.** Remove the run's worktree, after the CI wait of step 7 when there was one; a
-   pushed or kept branch stays. Report, and do not delete, leftovers of interrupted runs.
+2. **Tidy up.** Remove the run's worktree with `git worktree remove` (never `--force` or `rm -rf`),
+   after the CI wait of step 7 when there was one; a pushed or kept branch stays. Report, and do not delete, leftovers of interrupted runs.
 3. **Re-runs.** Enji Guard sees a fix only after it is merged into the base branch, so do not
    offer a re-run before the merge: tell the user which audits to run again afterwards. When
    step 2 finds `fixed` records that no report has seen yet, or the header named audits worth

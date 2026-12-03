@@ -71,11 +71,12 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
 
 ## Install
 
-The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Copy it into the
-skills directory of your agent.
+The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone a
+[release tag](https://github.com/enjiai/enji-guard-skills/releases) (or omit `--branch` to track
+`main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.1.1 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |
@@ -116,8 +117,9 @@ ln -s ../../.agents/skills/enji-guard-fix .claude/skills/enji-guard-fix
 ```
 
 Keep the folder name `enji-guard-fix`: agents expect it to match the skill's name. If the skill
-does not show up, start a new agent session. To update, delete `/tmp/enji-guard-skills` and the
-installed folder, then clone and copy again.
+does not show up, start a new agent session. The installed version is `metadata.version` at the
+top of `SKILL.md`; to update to a newer [release](https://github.com/enjiai/enji-guard-skills/releases),
+delete `/tmp/enji-guard-skills` and the installed folder, then clone the new tag and copy again.
 
 ## Run it
 
@@ -134,8 +136,8 @@ Plain words work in every agent:
 Start with `dry`, or ask the skill "not to change anything", if you want to see what it would
 do first. The result is one message in the chat: which reports it used and how old they are,
 what it checked, the fixes it would ship, what needs your decision and what it could not
-verify, in the language you write in. A `dry` run writes nothing, in the repository or
-anywhere else, so the result is not saved: a later full run does the triage again and keeps
+verify, in the language you write in. A `dry` run changes nothing in the repository or in Enji Guard,
+so the result is not saved: a later full run does the triage again and keeps
 it. An example of that message and
 more requests with step-by-step walkthroughs are in [EXAMPLES.md](EXAMPLES.md).
 
@@ -367,6 +369,11 @@ If a run goes wrong, the pull request is still yours to refuse: the skill never 
 
 More codes are in the
 [Enji Guard MCP tools reference](https://guard.enji.ai/docs/getting-started/mcp-tools/).
+
+## Maintaining and releasing
+
+Conventions for editing skills in this repository and publishing tagged GitHub Releases are in
+[AGENTS.md](AGENTS.md).
 
 ## License
 

@@ -82,10 +82,10 @@ never offer to start them.
 
 ## Reading a report
 
-Call `get_audit_report` with the run's `task_id` and a `limit` of 32,000, and continue with
-`next_cursor` until `has_more` is false. The survey of step 1 is a call with a `limit` of
-3,000, or two; its `next_cursor` continues the same report with a larger `limit`, so the full
-read need not start again.
+For a full read, call `get_audit_report` from the start (without `cursor`) with the run's
+`task_id` and a `limit` of 32,000, and continue with `next_cursor` and the same `limit` until
+`has_more` is false. Reading is free, and changing `limit` on a cursor from the 3,000-byte
+survey of step 1 breaks the unchanged-inputs rule of cursors.
 
 A report is Markdown, in English or, when that is the language set in Enji Guard, in Russian:
 headings and labels are then translated, so match them by position and meaning and record
@@ -192,23 +192,28 @@ report read the commits the base branch has gained since:
 
 A report about dependencies goes stale without any change to the code: advisories keep being
 published for the versions it checked. So in every run in which the latest report about
-dependencies has been read in full, now or earlier, make one check: the package manager's own
-audit of the lockfile, the kind that installs nothing, such as
-`npm audit --package-lock-only`. Run it on the base branch: in the worktree, or in `dry` on a
-temporary copy of the manifest and the lockfile taken with `git show`. With no such tool at
-hand, say in the header that the check was not made, and go on.
+dependencies has been read in full, now or earlier, check every lockfile in the repository
+(root and subdirectories, for a monorepo): run the package manager's own lockfile audit that
+installs nothing, such as `npm audit --package-lock-only`. Run it on the base branch: in the
+worktree, or in `dry` on a temporary copy outside the repository that preserves relative paths
+and includes workspace member manifests (such as `packages/*/package.json`), extracted with
+`git show`. With no such tool at hand, say in the header that the check was not made, and go
+on.
 
 From its output take only an advisory that is rated High or Critical, names a direct runtime
-dependency — a package in the manifest that is not only for development — as the vulnerable
+dependency — a package in that manifest that is not only for development — as the vulnerable
 package itself, and is not in the report. An advisory published after the day the report's
 run completed is not in it; for an older one, look in the report. Each is a candidate for steps 2–4 like a finding:
 the same proof, the same gates and, when its harm is refuted, the same hygiene outcome. Its
-severity is the advisory's own rating, and wherever a step asks for the audited commit, use
-the day the advisory was published. It is not an Enji Guard finding, and it is marked the same
-way everywhere:
+severity is the advisory's own rating. It has no audited commit: in step 2 check guidance
+added since publication with `git log --since=<published date> origin/<base> -- <guidance file>`,
+and in step 3 attempt 5 does not apply because the check just ran on `origin/<base>`. It is not
+an Enji Guard finding, and it is marked the same way everywhere:
 
-- in memory its key is `advisory:<package>-<what breaks>`, its `seen` is `[]`, and its `note`
-  starts with the advisory's ID and the vulnerable range;
+- in memory its key is `advisory:<package>-<what breaks>` (when several manifests carry the
+  same package, include the manifest directory in `<what breaks>`), its `seen` is `[]`, its
+  `files` include the manifest and lockfile paths, and its `note` starts with the advisory's ID
+  and the vulnerable range;
 - at the first stop the header has a line "Newer than the reports" that lists these
   candidates, and wherever one appears — the batch, hygiene, the decision list — it carries
   the advisory's ID and date and the words "found by the lockfile check, not by Enji Guard";
