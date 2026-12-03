@@ -113,7 +113,7 @@ state of each from the host: `gh pr view <URL>` when memory has the URL, otherwi
 
 | State | What the run does |
 | --- | --- |
-| open | "An open pull request" below decides: a follow-up when it has something to answer; otherwise the run goes on beside it ("Beside open pull requests"), and only `auto`, or shared memory that travels in that pull request, stops the run with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
+| open | "An open pull request" below decides: a follow-up when it has something to answer; otherwise the run goes on beside it ("Beside open pull requests"), and only shared memory that travels in that pull request stops the run with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
 | merged | go on, and suggest deleting the branch if it still exists locally or on `origin`. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
 | closed without merging | the user's "no" to that batch (memory.md, "A closed pull request") |
 | none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: the confirmation states it and what a yes does — open the pull request for it, and nothing else in this run; the answer can instead have it deleted, or left to wait while the run ships nothing; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.5 now, then settle the branch (memory.md, "A branch kept local") |
@@ -239,9 +239,8 @@ There is no limit on how many pull requests of this skill are open. One that an 
 opened and that has nothing to answer ("An open pull request") does not stop a new run in
 the default mode and takes none of its places: the run goes on beside it and opens its own,
 one, or up to three where "One topic per pull request" applies. The limit is on what one
-run opens, never on what is open. `auto` is the exception: it opens one pull request per
-run and stops with one line while any pull request of this skill is open, because nobody
-is there to watch them pile up.
+run opens, never on what is open. `auto` goes on beside them as well, and opens one pull
+request per run.
 
 - **They are left exactly as they are**: no push, no edit of the title or the description,
   and their records stay `fixed`. Three things can still happen to one, each under its own
@@ -595,16 +594,16 @@ A bot's message is an item only when it reports a failure caused by the batch.
 
 **Nothing to answer** — no reviewer asked for anything, and no check fails because of the
 batch. The pull request is left as it is and the run goes on beside it ("Beside open pull
-requests"). The run stops in two cases only: in `auto`, and when the pull request carries
-the shared memory file. It then stops with one line that gives the state and what the user
-can do, such as "open, checks passed, waiting for review: merge it or close it". Closing is
+requests"). The run stops in one case only: when the pull request carries the shared
+memory file. It then stops with one line that gives the state and what the user can do, such as "open, checks passed, waiting for review: merge it or close it". Closing is
 the user's, and so is merging, unless they tell the skill to do it ("Merging on the user's
 word").
 
 **Something to answer** — a reviewer asked for a change or asked a question, or a check
 fails because of the batch. With several open pull requests the follow-up takes every one
-that has something to answer, each on its own branch, one after another. `auto` stops with
-one line that says so. `dry` lists the items and goes on with its triage. In the default
+that has something to answer, each on its own branch, one after another. `auto` answers
+nothing: it names each such pull request in its report, leaves it for an attended run, and
+goes on beside it. `dry` lists the items and goes on with its triage. In the default
 mode the run becomes a follow-up: no triage, no new batch, no audits, and one confirmation,
 which carries the proposals (messages.md, "The same message in a follow-up"). It still reads
 the repository's rules and checks push access (steps 0.5 and 0.6).

@@ -156,9 +156,9 @@ It is on only when the launch message is the invocation followed by the single w
 that is already signed in, and a signed-in `gh` or `glab`. It never starts audits, never merges,
 also when you have allowed merging in the runs you attend, never edits `GUARD.md`, never ships a
 schema migration or a change to CI, and leaves whatever needs your decision in a list. It opens one
-pull request per run, also where your rules want one topic per pull request. While an earlier pull
-request of the skill is open it stops, review comments or not: answering reviewers needs you, and
-nobody is there to watch pull requests pile up.
+pull request per run, also where your rules want one topic per pull request. Open pull requests of
+earlier runs do not stop it. Review comments wait for a run you attend: answering reviewers needs
+you, so the scheduled run only lists those pull requests in its report.
 
 ## What happens in a run
 
@@ -526,9 +526,8 @@ Known rough edges:
   them. Two of them may change the same file in different places: before a branch is pushed, git
   checks that it merges cleanly with each of the others. A fix that would conflict with one of them
   waits until that one is merged or closed, and a finding that an open pull request already fixes is
-  not fixed again. Two exceptions: a scheduled run stops while any of the skill's pull requests is
-  open, and with shared memory the memory file travels in one pull request, and no new batch is
-  shipped while that one is open.
+  not fixed again. One exception: with shared memory the memory file travels in one pull request,
+  and no new batch is shipped while that one is open.
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules

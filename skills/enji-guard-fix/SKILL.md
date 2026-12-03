@@ -90,8 +90,8 @@ on. Two modes named, or any doubt: `dry`.
   earlier pull request is still open; missing either, it stops;
 - it never calls `run_audit`, never merges, never edits `GUARD.md`, never ships a schema migration,
   a CI or automation change or a fix for a level E finding, and never takes the second tier;
-- it opens one pull request per run, also where the rules want one per topic, and stops with one
-  line while any pull request of this skill is open: nobody is there to watch them pile up;
+- it opens one pull request per run, also where the rules want one per topic; open pull requests
+  of earlier runs do not stop it, and those with something to answer wait for an attended run;
 - a `ready` finding it may not ship — a migration, a CI file, a level B fix with private
   memory — stays `ready`, is passed over when the batch is chosen, and is named in the report;
 - nobody answers it: where the default mode puts a choice into the confirmation, `auto` takes
@@ -112,8 +112,8 @@ on. Two modes named, or any doubt: `dry`.
 - **On the git host, only the branch and its pull request.** No comments, reviews, CI runs,
   issues or settings, and no label or field that automation sets (pull-request.md).
 - **One pull request per run**, three where the repository's rules want one topic per pull
-  request. What earlier runs left open neither counts nor stops the run, except in `auto` and
-  for shared memory (pull-request.md, "Beside open pull requests" and "One topic per pull request").
+  request. What earlier runs left open neither counts nor stops the run, except for shared
+  memory (pull-request.md, "Beside open pull requests" and "One topic per pull request").
 - **CI and automation files travel alone.** A fix that changes a workflow, a pipeline or the
   configuration of a bot is never part of a general batch: a pull request of its own, only
   after the user named that fix in a confirmation that showed its files and its plan, never
@@ -191,8 +191,9 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
    the repository"). No tools, sign-in required, repository missing: stop.
 4. **Lock.** Ask the host for the state of every branch and pull request of an earlier run
    (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: the run
-   becomes a follow-up, and its confirmation carries the proposals. Open with nothing to answer:
-   go on beside it; `auto` stops with one line, and so does a run whose shared memory it carries.
+   becomes a follow-up, and its confirmation carries the proposals; `auto` only names it in the
+   report. Open with nothing to answer: go on beside it. In every mode a run stops with one line
+   when that pull request carries its shared memory.
    Merged: go on. Closed unmerged: the user's "no". A branch with no pull request: the
    confirmation settles it (memory.md, "A branch kept local").
 5. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
