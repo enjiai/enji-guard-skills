@@ -425,9 +425,10 @@ small ones with it. The most important `ready` finding sets the kind of batch; a
 prefer what is cheaper to prove with a test. A fix that changes a CI or automation file is passed
 over here; one the user named in the confirmation is the whole batch instead. If the repository's
 rules want one topic per pull request, a batch is the fixes of one topic, often a single fix, and a
-run ships up to three batches, a branch and a pull request each (pull-request.md, "One topic per
-pull request"). `ready` findings that did not fit stay `ready` and go first next run. A later round
-adds a fix only while it still fits (pull-request.md, "A pull request that gains commits").
+run ships up to three batches, a branch and a pull request each, one place being held for a Critical
+or High finding of this run's reports (pull-request.md, "One topic per pull request"). `ready`
+findings that did not fit stay `ready` and go first next run. A later round adds a fix only while
+it still fits (pull-request.md, "A pull request that gains commits").
 
 For each finding in the batch write a plan: what was found (the mechanism, `file:line`, who
 feels it and when); what changes (the exact places and the idea); how it will be proven (the
