@@ -459,8 +459,10 @@ Known rough edges:
 - A run opens one pull request, or up to three, one per topic, where your repository's rules
   want one topic per pull request; further topics wait for later runs. Pull requests of earlier
   runs that are still open do not count and do not stop a new run, so they pile up if nobody
-  merges or closes them. A fix that would conflict with one of them waits until that one is
-  merged or closed, and a finding that an open pull request already fixes is not fixed again.
+  merges or closes them. Two of them may change the same file in different places: before a
+  branch is pushed, git checks that it merges cleanly with each of the others. A fix that
+  would conflict with one of them waits until that one is merged or closed, and a finding
+  that an open pull request already fixes is not fixed again.
   Two exceptions: a scheduled run stops while any of the skill's pull requests is open, and
   with shared memory the memory file travels in one pull request, and no new batch is shipped
   while that one is open.

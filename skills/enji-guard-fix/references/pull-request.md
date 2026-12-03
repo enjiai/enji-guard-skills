@@ -248,13 +248,22 @@ is there to watch them pile up.
   finding with what the open pull requests fix by mechanism as well, not by key alone: one
   that an open pull request already fixes under another key is the same finding (memory.md,
   "Finding keys"), and its fix is not made again.
-- **Their branches have to merge in any order**, because the skill does not rebase. Before
-  a branch is pushed, `git merge-tree --write-tree --no-messages origin/<other branch> HEAD`
-  must exit 0 for the branch of every other open pull request of this skill, of this run and
-  of earlier ones, fetched by name first; with a git older than 2.38, the two must change no
-  file in common (`gh pr diff <URL> --name-only`). A fix that fails this leaves the branch
-  and stays `ready` until the other pull request is merged or closed. To keep clear of it, a
-  new test goes into a file or a place of its own where the neighbouring tests allow that.
+- **Their branches have to merge in any order**, because the skill does not rebase. Two
+  pull requests, of one topic or of different ones, may change the same file when their
+  changes sit in different places and the two branches merge with each other without a
+  conflict. Git decides that, not a reading of the diffs. Before a branch is pushed, take
+  the branch of every other open pull request of this skill, of this run and of earlier
+  ones, in turn: fetch it by name
+  (`git fetch origin <other branch>:refs/remotes/origin/<other branch>`), then run
+  `git merge-tree --write-tree --no-messages origin/<other branch> HEAD` in the run's
+  worktree. Exit 0 is a clean merge. Anything else counts as a conflict: a real one, or a
+  test that could not run. The command only computes the merge: it moves no branch, touches
+  no index and no file of a worktree, and leaves the base as it is. A git older than 2.38
+  lacks this form; there the two must change no file in common
+  (`gh pr diff <URL> --name-only`). A fix that fails the test leaves the branch and stays
+  `ready` until the other pull request is merged or closed, and the report names the pull
+  request it waits for. To keep clear of it, a new test goes into a file or a place of its
+  own where the neighbouring tests allow that.
 - **Shared memory still waits for its pull request.** The tracked memory file changes in
   every run, and two branches that change it conflict when the second is merged. So while
   an open pull request of this skill carries the memory file, a later run ships no batch:
