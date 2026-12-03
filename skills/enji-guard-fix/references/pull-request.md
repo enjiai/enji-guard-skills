@@ -252,10 +252,11 @@ rules and checks push access (steps 0.6 and 0.7).
    contains commits that no run of this skill made, read their diff, show the commits and
    changed files to the user, and wait for an explicit yes before checking them out or running
    any project command (`auto` stops): foreign commits on a pull request branch can alter tests
-   or scripts. Then, in place of the worktree of step 0.5, create the worktree on `<branch>`
-   next to `git rev-parse --show-toplevel` (or in `${TMPDIR:-/tmp}` when that parent directory
-   is not writable) with `git worktree add <path> <branch>`; git creates the local branch from
-   `origin/<branch>` when the clone lacks it. If the user has `<branch>` checked out themselves,
+   or scripts. Then, in place of the worktree of step 0.5, create the worktree next to
+   `git rev-parse --show-toplevel` (or in `${TMPDIR:-/tmp}` when that parent directory is not
+   writable): `git worktree add <path> <branch>` when the local branch already exists, or
+   `git worktree add -b <branch> <path> origin/<branch>` when the clone lacks it (plain DWIM
+   fails in a single-branch clone). If the user has `<branch>` checked out themselves,
    ask them to switch away; do not touch their checkout. A local branch that is behind
    `origin/<branch>` is moved with `git merge --ff-only origin/<branch>`. Commits the local
    branch has and `origin` lacks were left unpushed by an earlier follow-up: show them and ask

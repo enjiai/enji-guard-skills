@@ -109,17 +109,25 @@ import json, sys
 REPO = ("project_id", "repo_id", "name", "base", "target")
 AUDIT = ("action_key", "latest", "date", "commit", "score", "survey", "reports")
 FINDING = ("key", "title", "level", "severity", "status", "files", "seen", "reviewed", "proof", "note", "fix")
+STATUSES = {"unchecked", "ready", "fixed", "resolved", "needs-human", "parked", "noise", "refuted", "declined"}
 
 m = json.load(sys.stdin)
 if m.get("version") != 1:
     raise SystemExit(f"unsupported memory version: {m.get('version')}")
-pick = lambda r, ks, defs={}: {k: r.get(k, defs.get(k)) for k in ks}
+pick = lambda r, ks: {k: r.get(k) for k in ks}
 line = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
-audits = [pick(a, AUDIT, {"reports": []}) for a in sorted(m.get("audits", []), key=lambda r: r["action_key"].encode())]
+audits = []
+for a in sorted(m.get("audits") or [], key=lambda r: r["action_key"].encode()):
+    ar = pick(a, AUDIT)
+    ar["reports"] = ar["reports"] or []
+    audits.append(ar)
 findings = []
-for f in sorted(m.get("findings", []), key=lambda r: r["key"].encode()):
-    r = pick(f, FINDING, {"files": [], "seen": []})
+for f in sorted(m.get("findings") or [], key=lambda r: r["key"].encode()):
+    r = pick(f, FINDING)
     r["files"] = sorted(set(r["files"] or []))
+    r["seen"] = r["seen"] or []
+    if r["status"] not in STATUSES:
+        raise SystemExit(f"{r['key']}: invalid status {r['status']!r}")
     if r["status"] in ("ready", "needs-human", "parked") and not r["proof"]:
         raise SystemExit(f"{r['key']}: {r['status']} requires proof")
     if r["status"] == "declined" and not r["note"]:

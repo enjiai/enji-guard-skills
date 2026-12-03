@@ -204,10 +204,10 @@ A stop in this step is one line: why, and what the user should do. Nothing is wr
    the audited branch and commit, and the audit's `survey` for memory: `high` when those bytes
    show a Critical or High label on any finding — in the summary's count, a findings row or a
    checklist item; `none` when the summary says there is none; `silent` otherwise. If the
-   reports were taken from another branch, that branch is the base: switch the worktree in
-   place (`git checkout --detach origin/<base>`, never deleting anything) and repeat steps
-   0.1–0.2, 0.4 and 0.6 for it. If reports disagree, ask; `auto` stops. Still no memory once
-   the base is certain: a first run. `auto` stops, `dry` goes on without and asks nothing
+   reports were taken from another branch, that branch is the base: fetch `origin/<base>`, switch
+   the run's worktree in place when not in `dry` (`git checkout --detach origin/<base>`), and
+   repeat steps 0.1–0.2, 0.4 and 0.6. If reports disagree, ask; `auto` stops. Still no memory
+   once the base is certain: a first run. `auto` stops, `dry` goes on without and asks nothing
    about memory, and the default mode asks where to keep it at its first stop.
 4. **Read in full, most harmful first.** Scores of different audits do not compare, so the
    score alone does not set the order. First, outside the limit, the new reports of audits
