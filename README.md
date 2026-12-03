@@ -441,9 +441,9 @@ Known rough edges:
   account on the git host, the skill tells you before the push and changes nothing.
 - If your repository wants one topic per pull request, a run opens up to three pull requests, one
   per topic, and never more than leave three of its pull requests open; further topics wait for
-  later runs. A fix that touches a file one of its open pull requests already changes waits as
-  well. With shared memory the memory file travels in the first of them, and no new batch is
-  shipped while that one is open.
+  later runs. A fix that would conflict with one of its open pull requests waits as well. With
+  shared memory the memory file travels in the first of them, and no new batch is shipped while
+  that one is open.
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules

@@ -246,9 +246,13 @@ next run. `auto` stays at one pull request per run and stops while any is open, 
   first, from the reviewed commit or from the tip of another target, and is named after the
   run: `enji-guard-fix/<run ID>` for the first batch, the same with `-2` and `-3` for the
   next. Inside a batch the rules of SKILL.md, step 7, hold: one notable fix or up to five
-  small ones. No fix changes a file that another open pull request of this skill changes
-  (`gh pr diff <URL> --name-only`): the one merged second would conflict, and the skill does
-  not rebase. Such a fix stays `ready` until the other pull request is merged or closed.
+  small ones. The open pull requests of this skill have to merge in any order, because the
+  skill does not rebase. Before a branch is pushed, `git merge-tree --write-tree
+  --no-messages origin/<other branch> HEAD` must exit 0 for the branch of every other open
+  one, fetched by name first; with a git older than 2.38, the two must change no file in
+  common (`gh pr diff <URL> --name-only`). A fix that fails this leaves the branch and stays
+  `ready` until the other pull request is merged or closed. To keep clear of it, a new test
+  goes into a file or a place of its own where the neighbouring tests allow that.
 - **One worktree, one branch at a time.** The work is sequential, so the run's worktree
   serves every batch: `git checkout -b <branch> <the commit the first was cut from>` starts
   one, and `git checkout <branch>` returns to an earlier one, never with uncommitted
