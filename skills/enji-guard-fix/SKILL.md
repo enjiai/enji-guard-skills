@@ -474,8 +474,9 @@ when memory is private. A later round adds to it by a plain push and an updated 
 After the run's last push wait once, twenty minutes at most, for the first CI result of each pull
 request it pushed to, keeping the worktree (pull-request.md, "The first CI result"). A failure
 caused by the batch is reported with a proposal and left, like any other: the follow-up handles it
-once the user says yes. Reviews come after the run has ended: the next run finds the pull request
-open and follows up.
+once the user says yes. A draft whose missing check passed there is marked ready (pull-request.md,
+"A draft that CI has proven"). Reviews come after the run has ended: the next run finds the pull
+request open and follows up.
 
 ## Step 10. Memory and report
 

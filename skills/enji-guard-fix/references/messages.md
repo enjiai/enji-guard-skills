@@ -25,7 +25,8 @@ In this order:
    branch and the reviewed commit, and that after one answer the run goes on by itself up to
    a pull request. An earlier pull request that was merged or closed gets a clause here;
    so do those still open that the run leaves alone and works beside, as a count with
-   their numbers (pull-request.md, "Beside open pull requests").
+   their numbers (pull-request.md, "Beside open pull requests"), and a draft among them
+   that will be marked ready because its missing check has passed in CI.
 2. **Reports taken as they are.** One line when there is nothing to explain: how many, of
    which day, how many commits the base branch has gained since. A second line only for
    those that need a word: "three of them are stale and are not started again in this run".
@@ -52,7 +53,8 @@ In this order:
    as a list. A setting that changes this outcome changes this sentence instead of adding a
    line: with no push access it ends "the work stops at a branch in this clone and no pull
    request is opened"; where a required check cannot run here, the pull request is "a
-   draft"; with a target other than the base, that target is named; where the repository
+   draft until that check has passed in its CI"; with a target other than the base, that
+   target is named; where the repository
    wants one topic per pull request, "one pull request" becomes "up to three pull requests,
    one per topic".
 6. **The folded line.** "<N> more settings, <M> decisions waiting and <K> other offers: say
@@ -78,7 +80,7 @@ setting changes the sentence about the outcome.
 | the target branch | `repository.target` is `null` and a candidate other than the base was found | the candidate, with the count that makes it one (repository.md, "Where the pull request goes"), and the base as the alternative |
 | the Enji Guard project | the repository is in more than one | the project chosen and why (enji-guard.md, "Find the repository") |
 | the base branch | the reports disagree about the audited branch, or an earlier run left a report it did not work on for that reason | the branch of the newest reports (enji-guard.md, "The audited branch") |
-| a draft pull request | the repository's rules ask for a check that cannot run on this machine | which check, and that the pull request then opens as a draft (repository.md, "Which checks to run") |
+| a draft pull request | the repository's rules ask for a check that cannot run on this machine | which check, that the pull request then opens as a draft, and that it is marked ready once that check has passed in its CI (repository.md, "Which checks to run") |
 | a pull request with only the memory file | memory is shared, or will be | that a run with nothing to ship still opens a small pull request with that one file |
 | no push access | the host says this account may not push | that the work stops at a branch in this clone and no pull request is opened |
 | the commits' author | the git author is not the host account | the name the commits will carry; nothing is changed, the user can fix their git configuration before answering |
@@ -214,8 +216,9 @@ wait; what could not be verified or read; audits still running. Below that, in f
    with their results and what could not run, or "nothing to ship" with the reason; the
    `ready` fixes that found no room, a topic beyond the count first; where a place was
    held for this run's reports, which topic took it; pull requests of earlier runs that
-   are still open, in a line each; whatever pull-request.md, "Before the push", settled
-   without asking; then
+   are still open, in a line each; a draft that was marked ready, with the check and the
+   CI job that proved it; whatever pull-request.md, "Before the push", settled without
+   asking; then
    hygiene rated Critical or High: what refuted the harm of each, and which small fixes are
    on offer;
 4. **Needs your decision** — every `needs-human` record without a `fix`, from this run and

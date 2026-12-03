@@ -482,4 +482,6 @@ that wait for a maintainer's approval it only reports.
 **Had two of the fixes needed a live database to prove**, in a repository whose rules ask for
 integration tests, the confirmation would have said that the pull request opens as a draft,
 and the draft would say why in its first line. CI or a reviewer then runs the missing
-tests before anyone merges.
+tests before anyone merges. Once CI has run them on the pull request and they pass, the
+agent marks it ready itself and takes that first line out; if CI does not run them, it
+stays a draft for a person.

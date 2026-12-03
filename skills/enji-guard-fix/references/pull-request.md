@@ -5,7 +5,8 @@ that never travel in a general batch, the pull requests of earlier runs, what is
 before a push without asking, how the pull request is opened and described, how it gains
 commits while the run goes on, how a run goes on beside pull requests that are still open,
 what changes where the repository wants one topic per pull request, the first CI result,
-and what a later run does with a pull request that reviewers or CI have answered.
+when a draft is marked ready, and what a later run does with a pull request that reviewers
+or CI have answered.
 
 Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command.
 
@@ -26,7 +27,8 @@ On the host the skill pushes its own branch, opens its own pull request and keep
 request's title and description true. It does nothing else there: it does not post or edit
 comments, resolve threads, request or dismiss reviews, re-run, approve or cancel CI runs,
 open issues, change settings, close or merge. Replies to reviewers are drafts in chat, for
-the user to post. The one exception is marking a draft ready, on the user's word.
+the user to post. One thing is added to this under its own rule: marking its own draft
+ready ("A draft that CI has proven").
 
 A yes from the user does not lift a fixed limit of SKILL.md either. Asked to squash, rebase,
 merge, or set a label that automation sets or reads, say that this is theirs to do, give the
@@ -125,8 +127,9 @@ settled here, and the report says in a line each how it was settled:
   commit does not block the push and is named in the description.
 - **Not proven here.** The fixes whose required check could not run on this machine
   (repository.md, "Which checks to run"). The pull request then opens as a draft, unless the
-  user asked in the confirmation for a ready one. Marking it ready later is the user's, or
-  yours on their word.
+  user asked in the confirmation for a ready one. It is marked ready once its own CI has
+  run that check and passed it ("A draft that CI has proven"), or earlier on the user's
+  word.
 - **An issue the process wants.** When the repository's rules ask for an issue or a ticket
   behind every pull request: use the number the user gave in the confirmation; without one,
   open the pull request and say in the description that it has none. Do not create the
@@ -236,10 +239,11 @@ run and stops with one line while any pull request of this skill is open, becaus
 is there to watch them pile up.
 
 - **They are left exactly as they are**: no push, no edit of the title or the description,
-  and their records stay `fixed`. Only a follow-up changes one, and only when it has
-  something to answer ("An open pull request"). The opening of the confirmation says how
-  many are open, by number (messages.md, "The confirmation"), and the report gives each a
-  line.
+  and their records stay `fixed`. Two things can still happen to one, each under its own
+  rule: a follow-up, when it has something to answer ("An open pull request"), and a draft
+  marked ready, when its CI has proven it ("A draft that CI has proven"). The opening of
+  the confirmation says how many are open, by number (messages.md, "The confirmation"), and
+  the report gives each a line.
 - **No finding is fixed twice.** A record whose fix sits in an open pull request is `fixed`
   with that pull request in `fix`, and stays so while it is open. The fix is not on the
   base branch, so no report can have seen it: a report that still carries the finding only
@@ -375,14 +379,59 @@ run's worktree stays until the wait is over, because a fix needs it.
 
 | What happened | What to do |
 | --- | --- |
-| every check passed | say so, with the time it took. If the pull request is a draft because of "Not proven here" and the missing check ran and passed, say that too: marking it ready is the user's, or yours on their word (`gh pr ready <URL>`) |
+| every check passed | say so, with the time it took. A draft whose missing check is among them is marked ready ("A draft that CI has proven") |
 | a check failed because of the batch: what failed is something the batch changes or runs, and it passes on the commit the branch was cut from | say what failed and propose to change the fix or to take it out, and end the run with that in its report. Nothing is changed before the user's yes to the proposal. Given in this conversation, the yes starts the follow-up of "An open pull request" below at point 3, and no second message is needed; otherwise the next run finds the pull request open and its confirmation carries the proposal. `auto` reports the failure, and the next attended run follows up |
-| a check failed for another reason: it fails on the target branch as well, or it concerns what the batch does not touch — also when the target branch is green, as with a test that fails now and then | say which check and which test, and why you think the batch is not the cause; leave it, and do not start the check again: that is the user's to do |
+| a check failed for another reason: it fails on the target branch as well, or it concerns what the batch does not touch — also when the target branch is green, as with a test that fails now and then | say which check and which test, and why you think the batch is not the cause; leave it, and do not start the check again: that is the user's to do. A draft is still judged by its own missing check ("A draft that CI has proven") |
 | no check started within a few minutes, a workflow waits for a maintainer's approval, the checks are still running when the time is up, or a run was cancelled or timed out | say which of these it is and what the user can do about it; change nothing. The next run reads the result |
 | the repository runs no CI on pull requests | say so; there is nothing to wait for |
 
 Whether a check passes on the commit the branch was cut from: the host shows the checks of
 that commit, and a check that is local can be run on both commits.
+
+## A draft that CI has proven
+
+A pull request opens as a draft when a required check could not run on this machine
+("Before the push"), and its first line names that check. Nothing else holds it back. So
+once that check has run in the pull request's own CI and passed, the skill takes the draft
+off itself: `gh pr ready <URL>`, then one edit of the description that removes the first
+line (`gh pr edit <URL> --body-file …`, or the API call of "A pull request that gains
+commits" with an older `gh`). The report says so, and names the check and the CI job that
+ran it.
+
+All of this must hold, read from the host at that moment:
+
+- **The pull request is the skill's own, and nobody else has added to it.** This run opened
+  it, or the lock of step 0 found it by its branch and a `fix` in memory names it. The host
+  gives the signed-in account as its author
+  (`gh pr view <URL> --json author,headRefOid,isDraft,statusCheckRollup` against
+  `gh api user --jq .login`). Every commit between its target and its head was made by a
+  run of this skill: it names a finding key or is the memory commit
+  (`git log --format='%h %an %s' origin/<target>..origin/<branch>`, the branch fetched by
+  name first). One commit by anyone else, and the draft stays.
+- **The missing check ran on the head commit and passed.** It is the check the first line
+  names, and one the repository's rules require (step 0.5). Find in the CI definition the
+  job that runs it, and see among the checks of `headRefOid` that this job ended in
+  success. Where the job can leave the check out — a path filter, a condition, a service
+  that did not start — read its log (`gh run view <run id> --log`) to see that the command
+  ran. A green pull request whose CI never runs that check proves nothing: the draft
+  stays, and the report says that only a person can run it.
+- **No check fails because of the batch** ("The first CI result"). A check that fails for
+  another reason does not keep the draft: it is reported as always, and the reason for the
+  draft is gone all the same.
+- **The draft was the skill's own choice.** Where the repository's rules ask for drafts, or
+  the user asked in the confirmation to keep it one, it stays a draft.
+
+When: at the first CI result, in the run that opened the draft. A draft that an earlier run
+left, because its checks finished after that run had ended, is taken up by a later run in
+the default mode, after its confirmation is answered; the opening of that confirmation
+says which draft will be marked ready, and why. `dry` only reports that the check has
+passed. So does `auto`, which leaves the draft for a person. In doubt about any of these
+points, leave the draft and say what is unclear.
+
+Marking the pull request ready is the only change: no push, no label, and no review that
+the skill requests. The host may ask the repository's reviewers for a review at that
+moment, which is the purpose. The skill never turns a ready pull request back into a
+draft.
 
 ## An open pull request
 

@@ -66,8 +66,10 @@ as a `Makefile` or package scripts.
   which check is missing, so that CI or a person runs it before anyone merges
   (pull-request.md, "Before the push" and "The description"). The user can say in the
   confirmation that they want a ready pull request instead, or that they will start the
-  service so that the check runs before the push. `auto` opens the draft. Where the rules
-  ask for no such check, a failing-first scenario at unit level is proof enough.
+  service so that the check runs before the push. `auto` opens the draft. Once the pull
+  request's own CI has run that check and passed it, the skill marks the pull request ready
+  itself (pull-request.md, "A draft that CI has proven"). Where the rules ask for no such
+  check, a failing-first scenario at unit level is proof enough.
   - The confirmation already names the required check that cannot run here, so the draft
     is no surprise.
   - Do not start a database, a container or another service on your own to make the check

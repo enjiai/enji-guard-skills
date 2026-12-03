@@ -227,11 +227,13 @@ red. Scores of different audits are not comparable, so the skill does not sort b
     another branch, such as `staging`, the confirmation says which one it will use, and you can
     change it. If your rules require a check that could not run on your machine, such as
     integration tests on a live database, the pull request opens as a draft and says so in its
-    first line.
+    first line. Once the pull request's own CI has run that check and it passed, the skill marks
+    the pull request ready itself.
 11. **First CI result.** After its last push the skill waits once, up to twenty minutes, for the
     checks of every pull request it opened or pushed to. If one fails because of the batch, it
     tells you what failed and proposes to change the fix or to take it out, and changes nothing
-    until you say yes. Anything else it reports and leaves. A scheduled run only reports.
+    until you say yes. A draft whose missing check has now passed is marked ready. Anything else
+    it reports and leaves. A scheduled run only reports, and leaves a draft a draft.
 12. **Report and remember.** The last message says what was shipped, what waits for your
     decision and what could not be verified. Verdicts go to the memory file, so the next run
     does not repeat the work.
