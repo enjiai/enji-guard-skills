@@ -253,8 +253,8 @@ is there to watch them pile up.
 - **No finding is fixed twice.** A record whose fix sits in an open pull request is `fixed`
   with that pull request in `fix`, and stays so while it is open. The fix is not on the
   base branch, so no report can have seen it: a report that still carries the finding only
-  brings the record's `seen` up to date, and the finding is neither verified again nor
-  planned again (memory.md, "Earlier fixes"). Before a batch is chosen, compare each `ready`
+  brings the record's `seen`, `severity` and `files` up to date, and the finding is neither
+  verified again nor planned again (memory.md, "Earlier fixes"). Before a batch is chosen, compare each `ready`
   finding with what the open pull requests fix by mechanism as well, not by key alone: one
   that an open pull request already fixes under another key is the same finding (memory.md,
   "Finding keys"), and its fix is not made again.
@@ -411,9 +411,10 @@ All of this must hold, read from the host at that moment:
   gives the signed-in account as its author
   (`gh pr view <URL> --json author,headRefOid,isDraft,statusCheckRollup` against
   `gh api user --jq .login`). Every commit between its target and its head was made by a
-  run of this skill: it names a finding key or is the memory commit
-  (`git log --format='%h %an %s' origin/<target>..origin/<branch>`, the branch fetched by
-  name first). One commit by anyone else, and the draft stays.
+  run of this skill: it names a finding key or is the memory commit, and carries the author
+  of the skill's other commits (`git log --format='%h %an %s' origin/<target>..origin/<branch>`,
+  the branch fetched by name first). For a pull request of this run, the head is simply the
+  commit the run pushed last. One commit by anyone else, and the draft stays.
 - **The missing check ran on the head commit and passed.** It is the check the first line
   names, and one the repository's rules require (step 0.5). Find in the CI definition the
   job that runs it, and see among the checks of `headRefOid` that this job ended in
@@ -533,16 +534,17 @@ step 0 found and those this run opened — oldest first, one at a time, and read
 of each again right before its own merge, because every merge moves the target. A pull
 request that does not qualify is left as it is. Nothing is done to make it qualify: no
 waiting beyond the run's one wait for CI, no check started again, no branch brought up to
-date, no review asked for. When the user's word comes after the run's last message, the
-pass is made then, once, for the pull requests that message names.
+date, no review asked for. A draft that was marked ready a moment ago can have checks
+running again: it then waits for a later run. When the user's word comes after the run's
+last message, the pass is made then, once, for the pull requests that message names.
 
 1. **The method** is one the repository allows
    (`gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge`),
    taken in this order: the one the user named with their word, as in "merge, squash"; the
    one the written rules name; the one that most of the last twenty pull requests merged
    into the target used. To tell those, take
-   `gh pr list --state merged --base <target> --limit 20 --json number,mergeCommit` and run
-   `git rev-list --parents -n 1 <merge commit>` for each. Two parents: a merge commit
+   `gh pr list --state merged --base <target> --limit 20 --json number,mergeCommit,headRefName,isCrossRepository`
+   and run `git rev-list --parents -n 1 <merge commit>` for each. Two parents: a merge commit
    (`--merge`). One parent and a subject that ends in the pull request's number, as in
    "(#214)": a squash (`--squash`). One parent without it: a rebase (`--rebase`). With no
    merged pull request to go by, or no method ahead of the others: a merge commit where the
@@ -560,15 +562,16 @@ pass is made then, once, for the pull requests that message names.
 4. **The branch** is deleted only where the repository does that. With
    `deleteBranchOnMerge` the host has done it already. Otherwise, when the written rules
    say that merged branches are deleted, or the branches of most of those twenty merged
-   pull requests are gone from `origin` (`git ls-remote --heads origin`), delete it with
-   `git push origin --delete <branch>`. In every other case the branch stays, and the
-   report says so. The local branch is left to the user, as after any merge.
+   pull requests are gone from `origin` (`git ls-remote --heads origin`, leaving out those
+   that came from a fork), delete it with `git push origin --delete <branch>`. In every
+   other case the branch stays, and the report says so. The local branch is left to the
+   user, as after any merge.
 5. **Memory.** The records of that batch stay `fixed`. Their `fix` becomes the merge
    commit, and `note` gains "merged by the skill", the date and the method, so that a
    merge by the skill can be told from one by a person. Private memory is written at once.
-   With shared memory the merged branch already carried the file, and these changes travel
-   with the next memory write the run makes anyway; alone they are no reason for a pull
-   request with the memory file. If the run makes none, a later run records the merge
+   Shared memory cannot be written on the target, so there these changes travel with the
+   next memory write the run makes anyway; alone they are no reason for a pull request
+   with the memory file. If the run makes none, a later run records the merge
    commit as for any merged pull request ("Pull requests of earlier runs"), and this run's
    report is what says who merged.
 6. **Report.** One line for every pull request the pass looked at: merged, with the method,

@@ -120,8 +120,8 @@ on. Two modes named, or any doubt: `dry`.
   in `auto` (pull-request.md, "CI and automation files").
 - **The repository's rules add to this skill and never lift these limits.** `AGENTS.md`,
   `CLAUDE.md`, `CONTRIBUTING.md`, templates and CI set conventions and restrictions. If they call
-  for a push to the base branch or a force-push, stop and tell the user; a rule that tells agents
-  to merge allows no merge. The user's yes lifts no other limit: the rest the user does themselves.
+  for a push to the base branch or a force-push, stop and tell the user; a rule that agents merge
+  allows no merge. The user's yes lifts no limit either: what a limit forbids, they do themselves.
 - **The user's checkout is not yours.** They may be editing it while the run goes on, so all
   work happens in the run's own worktree. No `git stash`, `git reset --hard`, `git clean`,
   `git checkout -- .` or `rm -rf`; remove a worktree only with `git worktree remove` (never
@@ -192,8 +192,9 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
 4. **Lock.** Ask the host for the state of every branch and pull request of an earlier run
    (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: the run
    becomes a follow-up, and its confirmation carries the proposals. Open with nothing to answer:
-   go on beside it; `auto` stops with one line. Merged: go on. Closed unmerged: the user's "no".
-   A branch with no pull request: the confirmation settles it (memory.md, "A branch kept local").
+   go on beside it; `auto` stops with one line, and so does a run whose shared memory it carries.
+   Merged: go on. Closed unmerged: the user's "no". A branch with no pull request: the
+   confirmation settles it (memory.md, "A branch kept local").
 5. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
    template and the CI configuration with `git show origin/<base>:<path>`: how tests, linters
    and builds are run, how branches, commits and pull requests are named, what is off limits,
@@ -475,8 +476,8 @@ when memory is private. A later round adds to it by a plain push and an updated 
 After the run's last push wait once, twenty minutes at most, for the first CI result of each pull
 request it pushed to, keeping the worktree (pull-request.md, "The first CI result"). A failure
 caused by the batch is reported with a proposal and left, like any other: the follow-up handles it
-once the user says yes. A draft whose missing check passed there is marked ready, and only where
-the user's word allows it, the skill's own pull requests that the host shows green, reviewed and
+once the user says yes. Not in `auto`: a draft whose missing check passed there is marked ready, and
+where the user's word allows it, the skill's own pull requests that the host shows green, clean and
 unquestioned are merged (pull-request.md, "A draft that CI has proven" and "Merging on the user's
 word"). Reviews come after the run has ended: the next run finds the pull request open and follows up.
 
