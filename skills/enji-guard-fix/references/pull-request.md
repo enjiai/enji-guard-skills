@@ -94,7 +94,7 @@ state of each from the host: `gh pr view <URL>` when memory has the URL, otherwi
 | State | What the run does |
 | --- | --- |
 | open | "An open pull request" below decides: a follow-up, or a stop with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
-| merged | go on, and suggest deleting the branch. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
+| merged | go on, and suggest deleting the branch if it still exists locally or on `origin`. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
 | closed without merging | the user's "no" to that batch (memory.md, "A closed pull request") |
 | none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: ask whether to open the pull request, delete it, or wait and ship nothing this run; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.6 now, then settle the branch (memory.md, "A branch kept local") |
 
@@ -114,14 +114,16 @@ whichever of these applies, so that the user's yes covers it:
   request without one and say so in the description. Do not create the issue.
 - **AI authorship lines.** See "Opening it": when the rules and the history do not settle
   it, this is where the question is asked.
-- **The author of the commits.** Compare `git log -1 --format=%an` on the branch with the
-  account of the host CLI (`gh api user --jq .login`). When the commits carry a name that is
-  not that account's, say so in one line. Do not change git configuration.
+- **The author of the commits.** Compare `git log -1 --format='%an <%ae>'` on the branch with
+  the signed-in host account (`gh api user --jq '[.login, .name // empty, .email // empty]'`).
+  When neither `%an` matches `.login` or `.name` (ignoring case) nor `%ae` matches `.email` or
+  a `users.noreply` address for `.login`, say so in one line. Do not change git configuration.
 - **What leaves the machine.** The branch, the target, draft or ready, and the title.
 
 ## Opening it
 
-`git push -u origin <branch>`, then
+`git push -u origin <branch>` (or `git push -u origin HEAD:refs/heads/<branch>` when pushing a
+kept branch from a detached worktree), then
 `gh pr create --base <target> --head <branch> --title … --body-file …`, with `--draft` for a
 draft: as the user, with the user's own credentials. Without a host CLI, push and give the
 user the link and the description to paste.
@@ -245,16 +247,19 @@ rules and checks push access (steps 0.6 and 0.7).
      run is theirs.
 
    Wait for the answer. The user can accept, change or refuse each entry.
-3. **Work on the same branch.** `git fetch origin`, then, in place of the worktree of
-   step 0.5, `git worktree add ../<repository>-enji-guard-fix-<run ID> <branch>`; git creates
-   the local branch from `origin` when the clone lacks it. If the user has the branch
-   checked out themselves, ask them to switch away; do not touch their checkout. A local
-   branch that is behind `origin/<branch>` is moved with
-   `git merge --ff-only origin/<branch>`. Commits that no run of this skill made are someone
-   else's work: read
-   their diff, tell the user, and build on them. Commits the local branch has and `origin`
-   lacks were left unpushed by an earlier follow-up: show them and ask whether to build on
-   them. If the two have diverged in any other way, stop and say so.
+3. **Work on the same branch.** Run `git fetch origin <branch>:refs/remotes/origin/<branch>`
+   (a plain `git fetch origin` misses the branch in a single-branch clone). If `origin/<branch>`
+   contains commits that no run of this skill made, read their diff, show the commits and
+   changed files to the user, and wait for an explicit yes before checking them out or running
+   any project command (`auto` stops): foreign commits on a pull request branch can alter tests
+   or scripts. Then, in place of the worktree of step 0.5, create the worktree on `<branch>`
+   next to `git rev-parse --show-toplevel` (or in `${TMPDIR:-/tmp}` when that parent directory
+   is not writable) with `git worktree add <path> <branch>`; git creates the local branch from
+   `origin/<branch>` when the clone lacks it. If the user has `<branch>` checked out themselves,
+   ask them to switch away; do not touch their checkout. A local branch that is behind
+   `origin/<branch>` is moved with `git merge --ff-only origin/<branch>`. Commits the local
+   branch has and `origin` lacks were left unpushed by an earlier follow-up: show them and ask
+   whether to build on them. If the two have diverged in any other way, stop and say so.
 4. **Add commits, rewrite none.** One commit per entry, its message naming the finding key.
    No amend, no rebase, no squash. A fix is taken out with `git revert --no-edit` of every
    commit that names its key (`git log --format=%H --grep=<key> origin/<target>..HEAD`),
