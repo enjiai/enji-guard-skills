@@ -452,9 +452,19 @@ What no run has exercised yet. The rules are written, and they are untested:
 
 - **Everything after the pull request is open, except its first CI result**, met twice green
   and twice red for a reason outside the batch, and a draft for fixes that could not be
-  proven locally, opened twice and not yet marked ready. Following up on review comments,
-  taking a fix out with a revert and a check that fails because of the batch: these rules
-  have only been read, not run.
+  proven locally, opened twice. Following up on review comments, taking a fix out with a
+  revert and a check that fails because of the batch: these rules have only been read, not
+  run.
+- **Merging by the skill.** No run has merged a pull request. The conditions and the
+  queries behind them were read against real pull requests of the trial repository; the
+  merge itself, the choice of the method and the deletion of a branch were never made.
+- **Marking a draft ready.** In both drafts of the second run CI ran the missing tests and
+  they passed. The rule that the skill then takes the draft off itself was written
+  afterwards and has not run.
+- **A run beside open pull requests, as it is now:** more than three open at once, a
+  repository without a rule about topics, and a report that brings back a finding whose
+  fix still waits in an open pull request.
+- **The place held for a serious finding** of the run's own reports, where a run has three.
 - **The next run after a squash merge or a closed pull request.** A plain merge was met
   twice.
 - **A fix that changes a CI file**, with its separate pull request and consent.
@@ -497,6 +507,15 @@ Known rough edges:
 - When the skill has judged a vulnerable package harmless because nothing calls it, a call
   added later in a new file does not reopen that verdict by itself.
 - The skill does not answer reviewers. It drafts replies in the chat and you post them.
+- With merging allowed, a pull request is merged on the checks your CI ran for it against
+  the target as it was then. Two pull requests that are each green can still break
+  together. The skill merges one at a time and reads the state again before each merge,
+  but it does not wait for a new CI run in between.
+- A standing word on merging acts only after a confirmation. A run that stops before it,
+  as a run with shared memory does at an open pull request, merges nothing by itself: say
+  "merge" in reply to that line, or merge the pull request yourself.
+- A draft whose checks finish after its run has ended is marked ready only by a later run
+  that you attend.
 - A pull request that conflicts with its target branch is reported and left to you: the
   skill does not rebase, and does not merge the target into its branch.
 - Commits carry the name and e-mail of your local git configuration. If that is not your
