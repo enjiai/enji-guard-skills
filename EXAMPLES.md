@@ -139,6 +139,15 @@ this repository most, each with its reason, says what they cost on your account,
 the rest: "yes, all" takes them too. After your yes it starts them, and work begins with
 the first report that is ready.
 
+**If your repository's rules want one topic per pull request**, the four fixes do not
+travel together. The confirmation says "up to three pull requests, one per topic" where it
+would say "one pull request". The agent ships the first three topics it proves, each on a
+branch and in a pull request of its own: `enji-guard-fix/2026-12-01T0905Z-4f2a9c1e`, then
+the same name with `-2` and `-3`. The fourth fix stays ready, is named first in the report
+and goes first in the next run. After its last push the agent waits once for the checks of
+all three. A later run goes on while fewer than three of the skill's pull requests are open,
+and opens only as many as bring the count to three.
+
 **If an audit is still running when the wait is over** — 20 minutes for every audit
 started — the agent says which one, notes it in memory and finishes the reports that are
 ready. The next run reads the late report and does not start that audit a second time.

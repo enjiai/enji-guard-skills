@@ -203,27 +203,28 @@ red. Scores of different audits are not comparable, so the skill does not sort b
    layer already handle it, what does the framework do by default, is it intended, was it fixed
    since the audit. A finding counts only when a test reproduces it, the path to the defect is
    traced step by step with `file:line`, or a command shows the gap.
-8. **Select.** From what is proven it picks a batch that is small and reversible: one notable
-   fix or up to five small ones. The first report that yields a fix sets the kind of batch;
-   fixes from later reports join while they still fit.
+8. **Select.** From what is proven it picks a batch that is small and reversible: one notable fix
+   or up to five small ones. The first report that yields a fix sets the kind of batch; fixes from
+   later reports join while they still fit. Where your repository's rules want one topic per pull
+   request, each topic is a batch of its own, and a run ships up to three.
 9. **Implement.** A failing test first, then the fix, on a new branch in a worktree of its
    own. Your own checks are run the way your repository runs them. A fix that turns one of
    them red leaves the batch: no branch that the batch made red is pushed.
-10. **Pull request.** One, by your repository's conventions and in the language of its
-    history, opened with your credentials. It is opened with the first fixes that are
-    ready, so you have something to read while audits are still running; fixes from later
-    reports arrive as new commits on the same branch, and the description is brought up to
-    date. Its description carries the plan of every fix: what was wrong, what changed, how
-    it is proven. You review and merge it. It targets the
-    branch Enji Guard audits; if your merged pull requests usually go to another branch,
-    such as `staging`, the confirmation says which one it will use, and you can change it.
-    If your rules require a check that could not run on your machine, such as integration
-    tests on a live database, the pull request opens as a draft and says so in its first
-    line.
-11. **First CI result.** After its last push the skill waits once, up to twenty minutes,
-    for the checks of the pull request. If one fails because of the batch, it tells you what failed and proposes
-    to change the fix or to take it out, and changes nothing until you say yes. Anything
-    else it reports and leaves. A scheduled run only reports.
+10. **Pull request.** One, by your repository's conventions and in the language of its history,
+    opened with your credentials; up to three, one per topic and each on its own branch, where
+    your rules want one topic per pull request. It is opened with the first fixes that are ready,
+    so you have something to read while audits are still running; fixes from later reports arrive
+    as new commits on the same branch, and the description is brought up to date. Its description
+    carries the plan of every fix: what was wrong, what changed, how it is proven. You review and
+    merge it. It targets the branch Enji Guard audits; if your merged pull requests usually go to
+    another branch, such as `staging`, the confirmation says which one it will use, and you can
+    change it. If your rules require a check that could not run on your machine, such as
+    integration tests on a live database, the pull request opens as a draft and says so in its
+    first line.
+11. **First CI result.** After its last push the skill waits once, up to twenty minutes, for the
+    checks of every pull request it opened or pushed to. If one fails because of the batch, it
+    tells you what failed and proposes to change the fix or to take it out, and changes nothing
+    until you say yes. Anything else it reports and leaves. A scheduled run only reports.
 12. **Report and remember.** The last message says what was shipped, what waits for your
     decision and what could not be verified. Verdicts go to the memory file, so the next run
     does not repeat the work.
@@ -436,8 +437,11 @@ Known rough edges:
   skill does not rebase, and does not merge the target into its branch.
 - Commits carry the name and e-mail of your local git configuration. If that is not your
   account on the git host, the skill tells you before the push and changes nothing.
-- If your repository wants one topic per pull request, a run ships the fixes of one topic,
-  usually a single fix, and the others wait for later runs.
+- If your repository wants one topic per pull request, a run opens up to three pull requests, one
+  per topic, and never more than leave three of its pull requests open; further topics wait for
+  later runs. A fix that touches a file one of its open pull requests already changes waits as
+  well. With shared memory the memory file travels in the first of them, and no new batch is
+  shipped while that one is open.
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules
@@ -458,7 +462,7 @@ If a run goes wrong, the pull request is still yours to refuse: the skill never 
 | The skill says the reports are old | Read the result anyway: findings are checked against today's code. For a current picture, ask for a full run and confirm the launches it lists. If the branch has not changed since the audit, there is nothing to run again until it does |
 | The skill left out an audit you want | Name it in your answer to the confirmation, or raise the limit: "yes, all" or "yes, up to 8" |
 | Audits were still running when the skill stopped waiting | It finished the reports that were ready and remembered the rest. Start it again later: it reads the finished reports and does not start those audits a second time |
-| The skill stops because an earlier pull request is open | It has nothing to answer there: no review comment and no check that fails because of its fixes. Merge the pull request, or close it and keep its branch until the next run has recorded your refusal. If a reviewer asked for changes, the same run offers to answer them instead of stopping |
+| The skill stops because an earlier pull request is open | It has nothing to answer there: no review comment and no check that fails because of its fixes. Merge the pull request, or close it and keep its branch until the next run has recorded your refusal. If a reviewer asked for changes, the same run offers to answer them instead of stopping. Where your rules want one topic per pull request, it stops only when three of its pull requests are open |
 | The skill says your account may not push | Ask for write access to the repository, or let the run go on to a branch that stays in your clone |
 | The checks of the pull request did not start, or wait for approval | The skill reports that and waits no longer. Approve or start them yourself; the next run reads the result |
 

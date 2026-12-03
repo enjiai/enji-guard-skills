@@ -3,8 +3,9 @@
 Reference for [SKILL.md](../SKILL.md): what the git host is asked before any work, the files
 that never travel in a general batch, the pull requests of earlier runs, what is settled
 before a push without asking, how the pull request is opened and described, how it gains
-commits while the run goes on, its first CI result, and what a later run does with a pull
-request that reviewers or CI have answered.
+commits while the run goes on, what changes where the repository wants one topic per pull
+request, the first CI result, and what a later run does with a pull request that reviewers
+or CI have answered.
 
 Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command.
 
@@ -96,15 +97,16 @@ A fix that changes such a file, in any part, never rides in a general batch:
 
 The lock of step 0. The candidates are the branches that
 `git ls-remote --heads origin '*enji-guard-fix*'` and `git branch --list '*enji-guard-fix*'`
-list and whose name ends in a run ID, with or without `-memory`, and every branch or pull
-request named in the `fix` of a `fixed` or `ready` record, even one that is gone. Get the
+list and whose name ends in a run ID, alone or followed by `-2`, `-3` or `-memory`, and every
+branch or pull request named in the `fix` of a `fixed` or `ready` record, even one that is
+gone. Get the
 state of each from the host: `gh pr view <URL>` when memory has the URL, otherwise
 `gh pr list --head <branch> --state all`, both with
 `--json url,state,isDraft,mergeCommit,closedAt,mergeable,reviewDecision,statusCheckRollup`.
 
 | State | What the run does |
 | --- | --- |
-| open | "An open pull request" below decides: a follow-up, or a stop with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
+| open | "An open pull request" below decides: a follow-up, a stop with one line, or, where the repository wants one topic per pull request, a run that goes on beside it. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
 | merged | go on, and suggest deleting the branch if it still exists locally or on `origin`. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
 | closed without merging | the user's "no" to that batch (memory.md, "A closed pull request") |
 | none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: the confirmation states it and what a yes does — open the pull request for it, and nothing else in this run; the answer can instead have it deleted, or left to wait while the run ships nothing; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.5 now, then settle the branch (memory.md, "A branch kept local") |
@@ -190,7 +192,9 @@ kind (SKILL.md, step 7). A fix joins only while all of this holds:
 - the batch is of small fixes and has fewer than five; a size M fix, or one with a
   migration, is the whole batch and takes nothing more;
 - the new fix is size S and changes no line that an earlier fix of the batch changed;
-- where the repository's rules want one topic per pull request, it is of the same topic.
+- where the repository's rules want one topic per pull request, it is of the same topic. A
+  fix of another topic opens the run's next pull request while the run has one left ("One
+  topic per pull request").
 
 A `ready` finding that does not fit stays `ready` and goes first next run, even when it
 matters more than what was shipped. A pushed batch is not rebuilt around it: that is the
@@ -208,7 +212,8 @@ price of not waiting, and the report names such findings first.
 
 Then `git push origin <branch>`, never with force, and bring the title and the description
 up to date (`gh pr edit <URL> --title … --body-file …`): one entry per fix, in the order
-they were made. With shared memory the push ends with a fresh memory commit.
+they were made. With shared memory the push ends with a fresh memory commit, on the branch
+that carries the memory file.
 
 If the host refuses the push because the branch has moved, someone else has pushed to it.
 Do not fetch those commits into the worktree and do not push again: the round's commits
@@ -219,6 +224,59 @@ An older `gh` fails on `gh pr edit` with an error about classic projects. Send t
 through the host's API then, which changes the description and nothing else:
 `gh api -X PATCH repos/<owner>/<repository>/pulls/<number> -F body=@<file>`. The same goes
 for the edit that removes the first line at the end of the run.
+
+## One topic per pull request
+
+Some repositories say in their rules — `AGENTS.md`, `CONTRIBUTING.md`, the pull request
+template — that a pull request holds one topic. There, and only there, a run ships up to
+three batches in place of one, and up to three pull requests of this skill may be open at
+once. Everywhere else a run opens one pull request, and one that is still open stops the
+next run. `auto` stays at one pull request per run and stops while any is open, as before.
+
+- **A topic** is what the repository's rules call one. Where they do not say, fixes share a
+  topic when they answer the same defect in the same area: one mechanism in several places,
+  or a fix with the test and the documentation that belong to it. In doubt, two topics.
+- **How many.** Three per run, and never more than leave three pull requests of this skill
+  open: with one of an earlier run still open, two. Topics get them in the order the rounds
+  prove their fixes; within a round, the topic of the most important `ready` finding first.
+  A topic beyond the count stays `ready`, goes first next run, and is named first in the
+  report.
+- **Each batch has a branch and a pull request of its own.** The branch is cut like the
+  first, from the reviewed commit or from the tip of another target, and is named after the
+  run: `enji-guard-fix/<run ID>` for the first batch, the same with `-2` and `-3` for the
+  next. Inside a batch the rules of SKILL.md, step 7, hold: one notable fix or up to five
+  small ones. No fix changes a file that another open pull request of this skill changes
+  (`gh pr diff <URL> --name-only`): the one merged second would conflict, and the skill does
+  not rebase. Such a fix stays `ready` until the other pull request is merged or closed.
+- **One worktree, one branch at a time.** The work is sequential, so the run's worktree
+  serves every batch: `git checkout -b <branch> <reviewed commit>` starts one, and
+  `git checkout <branch>` returns to an earlier one, never with uncommitted changes. The
+  repository's checks run on each branch with that branch's commits before it is pushed. A
+  check that one batch made red takes the fix out of that batch and holds no other back.
+- **Each pull request is opened and described as if it were the only one** ("Opening it" and
+  "The description"): its own title, its own entries, draft or ready by its own fixes, and
+  its own first line while the run can still add to that topic ("A pull request that gains
+  commits"). The checks of "Before each later push" are made for the pull request about to
+  be pushed to.
+- **The first CI result** is waited for once, after the last push of the run, for all of
+  its pull requests together: their checks run side by side, so the twenty minutes cover
+  them all. Each result is judged and reported on its own ("The first CI result").
+- **Memory, without two branches writing it.** Private memory is one file in the clone,
+  written in place; the `fix` of each record names its own pull request. Shared memory is one
+  tracked file, and two branches that change it conflict when the second is merged. So one
+  branch of a run carries it: the first one pushed. After a push of another batch, a fresh
+  memory commit goes on that first branch, followed by a plain push of it; the records of the
+  other batches are `fixed` there with their own branch in `fix`, which is how the lock of a
+  later run finds each of them. If that first pull request has been merged or closed in the
+  meantime, what the run learns afterwards travels in the memory-only pull request of
+  SKILL.md, step 10. For the same reason a later run ships no batch while an open pull
+  request of this skill carries the memory file: it follows up, or stops with one line.
+- **Pull requests of earlier runs that are still open** and have nothing to answer are left
+  exactly as they are: no push, no edit of their description, and their records stay
+  `fixed`. The opening of the confirmation names them and says how many pull requests this
+  run can still open (messages.md, "The confirmation"). With three open, the run stops with
+  one line. One that has something to answer makes the run a follow-up as everywhere else
+  ("An open pull request").
 
 ## The description
 
@@ -259,10 +317,10 @@ saying that the pull request updates `.enji-guard/fix-memory.json`.
 ## The first CI result
 
 After the last push of the run, wait one time for the first complete round of the checks
-that push started: twenty minutes at most, or the time the user names. Earlier pushes of the
-same run are not waited for; their checks are only read before the next push.
-`gh pr checks <URL> --watch --interval 30` does the waiting; when your tool calls end sooner
-than that, repeat it until the time is up. The run's worktree stays until the wait is over,
+that the last push to each of the run's pull requests started: twenty minutes at most, or
+the time the user names. Earlier pushes to the same pull request are not waited for; their
+checks are only read before the next push. `gh pr checks <URL> --watch --interval 30` does
+the waiting; when your tool calls end sooner than that, repeat it until the time is up. The run's worktree stays until the wait is over,
 because a fix needs it.
 
 | What happened | What to do |
@@ -290,10 +348,13 @@ A bot's message is an item only when it reports a failure caused by the batch.
 **Nothing to answer** — no reviewer asked for anything, and no check fails because of the
 batch. Stop with one line that gives the state and what the user can do, such as "open,
 checks passed, waiting for review: merge it or close it". Merging and closing are the
-user's.
+user's. Where the repository wants one topic per pull request and fewer than three pull
+requests of this skill are open, the run does not stop: it goes on beside them ("One topic
+per pull request").
 
 **Something to answer** — a reviewer asked for a change or asked a question, or a check
-fails because of the batch. `auto` stops with one line that says so. `dry` lists the items
+fails because of the batch. With several open pull requests the follow-up takes every one
+that has something to answer, each on its own branch, one after another. `auto` stops with one line that says so. `dry` lists the items
 and goes on with its triage. In the default mode the run becomes a follow-up: no triage, no
 new batch, no audits, and one confirmation, which carries the proposals (messages.md, "The
 same message in a follow-up"). It still reads the repository's rules and checks push access

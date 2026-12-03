@@ -41,7 +41,8 @@ means a first run: the default mode puts "The first-run choice" below into its c
 When memory is written:
 
 - never before the confirmation is answered: steps 0 and 1 only read;
-- shared — as the last commit of the fix branch (SKILL.md, step 8), or in a pull request of
+- shared — as the last commit of the fix branch (SKILL.md, step 8), of the first one when a
+  run has several (pull-request.md, "One topic per pull request"), or in a pull request of
   its own when nothing ships (step 10);
 - private — in place: right after the confirmation is answered (step 3), again after every
   round and when the wait for audits ends, and in step 10, so that the run's work is not
@@ -301,11 +302,14 @@ Step 0 found the pull request of an earlier run closed without merging. That is 
 to its batch, and with shared memory that run's verdicts never reached the base branch.
 
 Handle such a branch once. With shared memory: only if its run ID is later than `run` in the
-memory on the base branch, or there is none; this run then writes its own, later `run`. When
+memory on the base branch, or there is none, or a record's `fix` still names the branch;
+this run then writes its own, later `run`. When
 that closed pull request was a memory-only one (`-memory`), `auto` stops and asks for an
 attended run instead of opening the same memory-only pull request again. With private memory:
 only while a record's `fix` still names it, by URL or by branch. With several such branches,
-take the newest.
+take the newest. A run that shipped several batches left the memory file on its first
+branch only (pull-request.md, "One topic per pull request"): its other branches hold the
+older copy of the base, so point 1 skips them and point 2 applies.
 
 1. With shared memory, fetch the branch by name
    (`git fetch origin <branch>:refs/remotes/origin/<branch>`), take the file from it with
