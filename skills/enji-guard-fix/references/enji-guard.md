@@ -107,11 +107,11 @@ A report that names another audited branch than the base makes that branch the b
   and 0.5 with it. Nothing has been created yet, so there is no worktree to switch, and the
   confirmation names the base it found.
 - **In step 3**, when the first report to name a branch arrives after the confirmation and
-  the run has committed nothing yet: fetch `origin/<base>`, switch the run's worktree in place
-  (`git checkout --detach origin/<base>`; never remove and recreate its directory), repeat
-  the same steps and go on. A stop that those steps call for ends the run with its report.
-  The pull request then goes to the new base, which the confirmation did not name: say so
-  in the first lines of the report and of the pull request's description.
+  the run has committed nothing yet: fetch that branch (repository.md, "History"), switch the
+  run's worktree in place (`git checkout --detach origin/<base>`; never remove and recreate
+  its directory), repeat the same steps and go on. A stop that those steps call for ends the
+  run with its report. Where memory names no other target, the pull request now goes to this
+  base, which the confirmation did not name: the report says so in its first lines.
 - **In step 3, once the run has committed a fix, or when the report disagrees with reports
   already used**: survey it and do not work on it. The run report names it, and the
   confirmation of the next run settles the base (messages.md, "Settings a yes accepts").
