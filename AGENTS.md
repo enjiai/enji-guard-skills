@@ -37,7 +37,8 @@ Run these checks on every change:
    `proof` or `declined` records without `note`.
 6. Every `git` and `gh` command added or edited is valid syntax and respects the skill's safety
    rules (never touches the user's checkout, never runs `rm -rf` or `git worktree remove --force`,
-   never merges or force-pushes in user repositories).
+   never force-pushes in user repositories, and merges there only the skill's own pull requests,
+   only with the user's permission, as the skill's rules for merging say).
 
 ## Pull request and review workflow
 
