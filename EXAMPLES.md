@@ -145,8 +145,10 @@ would say "one pull request". The agent ships the first three topics it proves, 
 branch and in a pull request of its own: `enji-guard-fix/2026-12-01T0905Z-4f2a9c1e`, then
 the same name with `-2` and `-3`. The fourth fix stays ready, is named first in the report
 and goes first in the next run. After its last push the agent waits once for the checks of
-all three. A later run goes on while fewer than three of the skill's pull requests are open,
-and opens only as many as bring the count to three.
+all three. A later run does not count the ones still open: it leaves them alone and opens up
+to three of its own beside them. This repository keeps the skill's notes in the repository,
+though, so the next batch waits until the pull request that carries the notes is merged or
+closed; with private notes nothing waits.
 
 **If an audit is still running when the wait is over** — 20 minutes for every audit
 started — the agent says which one, notes it in memory and finishes the reports that are
@@ -294,7 +296,10 @@ What the agent does:
    becomes this run's batch and its pull request.
 
 Had you started the run before the merge, the agent would have stopped at the open pull
-request. And no audit would have had anything new to see: Enji Guard audits the base branch,
+request, because this repository keeps the skill's notes in the repository and they travel
+in that pull request. With private notes it would have gone on beside it, without touching
+it and without fixing its four findings a second time. Either way no audit would have had
+anything new to see: Enji Guard audits the base branch,
 and the same audit does not start again while that branch still points at the commit it last
 checked successfully.
 

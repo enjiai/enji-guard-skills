@@ -385,8 +385,9 @@ What version 0.2 added, and how far it was tried:
   the fifteen.
 - **No later report has added a commit to an open pull request yet.** In the first run the
   fixes proven later belonged to another topic, and the repository wants one topic per pull
-  request. In the second the skill's pull requests had reached their limit of three before
-  the reports were read. Both times those fixes wait for the next run.
+  request. In the second, the skill still kept at most three of its pull requests open, and
+  that number was reached before the reports were read; the limit is gone since. Both times
+  those fixes wait for the next run.
 - **Several topics were tried once.** The repository wants one topic per pull request, and a
   pull request of the run before was still open with nothing to answer. The second run went
   on beside it and opened two more, one per topic, each from its own branch. All three
@@ -455,11 +456,14 @@ Known rough edges:
   skill does not rebase, and does not merge the target into its branch.
 - Commits carry the name and e-mail of your local git configuration. If that is not your
   account on the git host, the skill tells you before the push and changes nothing.
-- If your repository wants one topic per pull request, a run opens up to three pull requests, one
-  per topic, and never more than leave three of its pull requests open; further topics wait for
-  later runs. A fix that would conflict with one of its open pull requests waits as well. With
-  shared memory the memory file travels in the first of them, and no new batch is shipped while
-  that one is open.
+- A run opens one pull request, or up to three, one per topic, where your repository's rules
+  want one topic per pull request; further topics wait for later runs. Pull requests of earlier
+  runs that are still open do not count and do not stop a new run, so they pile up if nobody
+  merges or closes them. A fix that would conflict with one of them waits until that one is
+  merged or closed, and a finding that an open pull request already fixes is not fixed again.
+  Two exceptions: a scheduled run stops while any of the skill's pull requests is open, and
+  with shared memory the memory file travels in one pull request, and no new batch is shipped
+  while that one is open.
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules
@@ -480,7 +484,7 @@ If a run goes wrong, the pull request is still yours to refuse: the skill never 
 | The skill says the reports are old | Read the result anyway: findings are checked against today's code. For a current picture, ask for a full run and confirm the launches it lists. If the branch has not changed since the audit, there is nothing to run again until it does |
 | The skill left out an audit you want | Name it in your answer to the confirmation, or raise the limit: "yes, all" or "yes, up to 8" |
 | Audits were still running when the skill stopped waiting | It finished the reports that were ready and remembered the rest. Start it again later: it reads the finished reports and does not start those audits a second time |
-| The skill stops because an earlier pull request is open | It has nothing to answer there: no review comment and no check that fails because of its fixes. Merge the pull request, or close it and keep its branch until the next run has recorded your refusal. If a reviewer asked for changes, the same run offers to answer them instead of stopping. Where your rules want one topic per pull request, it stops only when three of its pull requests are open |
+| The skill stops because an earlier pull request is open | That happens in two cases only: in a scheduled run, which never opens a second pull request beside an open one, and with shared memory, where the memory file travels in that pull request and a second branch would conflict with it. Merge the pull request, or close it and keep its branch until the next run has recorded your refusal. If a reviewer asked for changes, an attended run offers to answer them instead of stopping. With private memory an attended run does not stop: it leaves the open pull request alone and works beside it |
 | The skill says your account may not push | Ask for write access to the repository, or let the run go on to a branch that stays in your clone |
 | The checks of the pull request did not start, or wait for approval | The skill reports that and waits no longer. Approve or start them yourself; the next run reads the result |
 

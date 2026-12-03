@@ -24,8 +24,8 @@ In this order:
 1. **The opening.** One or two lines: the repository and its Enji Guard project, the base
    branch and the reviewed commit, and that after one answer the run goes on by itself up to
    a pull request. An earlier pull request that was merged or closed gets a clause here;
-   so does one that is still open while the run goes on beside it, with the number of pull
-   requests this run can still open (pull-request.md, "One topic per pull request").
+   so do those still open that the run leaves alone and works beside, as a count with
+   their numbers (pull-request.md, "Beside open pull requests").
 2. **Reports taken as they are.** One line when there is nothing to explain: how many, of
    which day, how many commits the base branch has gained since. A second line only for
    those that need a word: "three of them are stale and are not started again in this run".
@@ -54,7 +54,7 @@ In this order:
    request is opened"; where a required check cannot run here, the pull request is "a
    draft"; with a target other than the base, that target is named; where the repository
    wants one topic per pull request, "one pull request" becomes "up to three pull requests,
-   one per topic", or the smaller number that earlier ones still open leave.
+   one per topic".
 6. **The folded line.** "<N> more settings, <M> decisions waiting and <K> other offers: say
    "details"." It counts the settings a yes accepts that apply (the first table below), the
    open decisions, and the other offers that a plain yes does not cover (the second table).

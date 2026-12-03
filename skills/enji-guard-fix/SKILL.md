@@ -109,9 +109,9 @@ on. Two modes named, or any doubt: `dry`.
   last safety net. A pushed branch only gains commits: no amend, rebase or squash.
 - **On the git host, only the branch and its pull request.** No comments, reviews, CI runs,
   issues or settings, and no label or field that automation sets (pull-request.md).
-- **One pull request per run, one open at a time.** Two open batches overlap in code and both
-  rewrite the memory file. Where the repository's rules want one topic per pull request, both
-  numbers are three (pull-request.md, "One topic per pull request").
+- **One pull request per run**, three where the repository's rules want one topic per pull
+  request. What earlier runs left open neither counts nor stops the run, except in `auto` and
+  for shared memory (pull-request.md, "Beside open pull requests" and "One topic per pull request").
 - **CI and automation files travel alone.** A fix that changes a workflow, a pipeline or the
   configuration of a bot is never part of a general batch: a pull request of its own, only
   after the user named that fix in a confirmation that showed its files and its plan, never
@@ -191,9 +191,8 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
 4. **Lock.** Ask the host for the state of every branch and pull request of an earlier run
    (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: the run
    becomes a follow-up, and its confirmation carries the proposals. Open with nothing to answer:
-   stop with one line, or go on beside it where one topic per pull request allows. Merged: go on.
-   Closed unmerged: the user's "no". A branch with no pull request: the confirmation settles it
-   (memory.md, "A branch kept local").
+   go on beside it; `auto` stops with one line. Merged: go on. Closed unmerged: the user's "no".
+   A branch with no pull request: the confirmation settles it (memory.md, "A branch kept local").
 5. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
    template and the CI configuration with `git show origin/<base>:<path>`: how tests, linters
    and builds are run, how branches, commits and pull requests are named, what is off limits,
@@ -273,9 +272,11 @@ Cheap, by text, before any code is read.
 
 **Earlier fixes first** (memory.md, "Earlier fixes", has the commands). For each `fixed` or
 `resolved` record look for a revert of its fix first. A revert is the user's "no": the record
-is `declined`, the revert is named in `note`, and no re-run is offered. For the other `fixed`
-records: a report has seen a fix when its audited commit contains the commit in `fix` or,
-when `fix` holds no commit of the base branch, the latest change to the record's `files`.
+is `declined`, the revert is named in `note`, and no re-run is offered. A fix in a pull request
+that is still open has been seen by no report: its record stays `fixed` and is neither verified
+nor planned again while it waits. For the other `fixed` records: a report has seen a fix when its
+audited commit contains the commit in `fix` or, when `fix` holds no commit of the base branch,
+the latest change to the record's `files`.
 
 - No such report yet — leave the record; step 1 of a later run starts that audit again.
 - Such a report no longer has the finding — `resolved`.

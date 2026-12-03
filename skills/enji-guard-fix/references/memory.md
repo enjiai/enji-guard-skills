@@ -291,6 +291,15 @@ in `note`. One revert that undoes several records, as the revert of a squashed p
 does, declines each of them: name them in the report, where "not that one" from the
 user turns a record back to `ready`.
 
+**Is the fix still waiting in an open pull request?** Then it is not on the base branch, and
+no report can have seen it, however new the report is: the test below would take unchanged
+`files` for a fix the auditor had looked at. The record stays `fixed` with its pull request
+in `fix`. A report that still carries the finding only brings `seen`, `severity` and `files`
+up to date; the finding is not verified again, not planned again, and never made a second
+time in another pull request (pull-request.md, "Beside open pull requests"). The lock of
+step 0 ends the wait: once the pull request is merged, `fix` becomes the merge commit and
+the test below applies; closed without merging, "A closed pull request" does.
+
 **Has a report seen the fix?** With a commit of the base branch in `fix` — the merge commit
 of the skill's pull request, or the commit that fixed it after the audit — a report has seen
 the fix when its audited commit contains that commit:
