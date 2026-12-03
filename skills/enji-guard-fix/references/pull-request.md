@@ -419,9 +419,10 @@ All of this must hold, read from the host at that moment:
   names, and one the repository's rules require (step 0.5). Find in the CI definition the
   job that runs it, and see among the checks of `headRefOid` that this job ended in
   success. Where the job can leave the check out — a path filter, a condition, a service
-  that did not start — read its log (`gh run view <run id> --log`) to see that the command
-  ran. A green pull request whose CI never runs that check proves nothing: the draft
-  stays, and the report says that only a person can run it.
+  that did not start — or failed at another step, read its log
+  (`gh run view <run id> --log`): it must show that the command of the missing check ran
+  and passed. A green pull request whose CI never runs that check proves nothing: the
+  draft stays, and the report says that only a person can run it.
 - **No check fails because of the batch** ("The first CI result"). A check that fails for
   another reason does not keep the draft: it is reported as always, and the reason for the
   draft is gone all the same.
