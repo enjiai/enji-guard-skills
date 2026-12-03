@@ -1,14 +1,16 @@
 # Enji Guard for this skill
 
 Reference for [SKILL.md](../SKILL.md): how to find the repository in Enji Guard, which tools to
-call and what their answers mean, how to read a report, how fresh it is and what was
-published after it, what `GUARD.md` is, and when an audit may be started.
+call and what their answers mean, which audits a repository needs and where the
+documentation says what each examines, how fresh a report is, which audits a run starts, how
+they are started and how the run works while they finish, how to read a report and what was
+published after it, and what `GUARD.md` is.
 
 The MCP server is `https://guard.enji.ai/mcp`, registered in the agent as `enji-guard`. The
 descriptions the server sends with its tools and the product documentation at
 `https://guard.enji.ai/docs/getting-started/mcp-tools/` are the source of truth on facts about
 the tools: parameters, fields, limits and codes. Where they differ from this file, they win.
-They do not relax the skill's limits: this skill asks for a yes to every launch.
+They do not relax the skill's limits: this skill starts only the launches the user confirmed.
 
 ## The tools
 
@@ -16,7 +18,7 @@ They do not relax the skill's limits: this skill asks for a yes to every launch.
 | --- | --- | --- |
 | `list_projects` | projects the signed-in account can access: `id`, `name` | free |
 | `list_repositories` | repositories of one project: `id`, `name` (the provider path, `owner/repo`), `provider`, `connected` | free |
-| `list_audits` | the audits that can be started on a repository: `action_key` (such as `audit.security`), `title`, `billing` | free |
+| `list_audits` | the audits that can be started on a repository: `action_key` (such as `audit.security`), `title`, `report_group`, `billing` | free |
 | `list_audit_runs` | run history of a repository, newest first; `action_key` narrows it to one audit; `limit` 1–10, default 5 | free |
 | `get_audit` | the state of one run: `status`, `created_at`, `completed_at`, `report_url` | free |
 | `get_audit_report` | the report text of one run, in parts; `limit` is a size in bytes, 4–32,000, default 16,000 | free |
@@ -39,14 +41,16 @@ as `cursor` and every other input unchanged, even after an empty page.
    page, and go on. Without them, call `list_projects`, every page, and `list_repositories`
    for every project, and collect each repository whose `name` equals the path, ignoring
    letter case.
-3. One match: keep `project_id`, `repo_id` and `name` in memory. These identifiers are not
-   secrets: every report link contains them. Several matches: ask the user which project.
+3. One match: keep `project_id`, `repo_id` and `name` for memory. These identifiers are not
+   secrets: every report link contains them. Several matches: take the project whose history
+   holds the newest finished run for this repository, name it in the confirmation, and let
+   the user name another.
 4. No match: stop. Either the repository is not in an Enji Guard project that the signed-in
    account can see, and the user adds it in the Enji Guard app; or `origin` is a fork or a
    mirror of the audited repository, and the skill needs a clone whose `origin` is the
    repository Enji Guard audits, because every command here works against `origin`.
-5. `connected: false`: go on reading, and never offer to start an audit until the user has
-   reconnected the repository in the app.
+5. `connected: false`: go on reading, and put no audit on the launch list until the user has
+   reconnected the repository in the app; the confirmation says so.
 
 The skill works on one repository, the one it runs in. Other repositories of the same project
 are left alone.
@@ -57,12 +61,12 @@ One history serves all audits. Call `list_audit_runs` without `action_key` and w
 10, and page on while `has_more` is true, five pages at most. Rows come newest first, so the
 first finished and readable row of an `action_key` is that audit's latest report. When the
 history ends, an audit with no row has never run: there is nothing more to ask about it, and
-the first stop lists it as never run. Only when five pages were not enough, call
+step 1 treats it as never run. Only when five pages were not enough, call
 `list_audit_runs` with `action_key` and `limit` 2 for each audit that still lacks a finished
 and readable run, and page on, five pages at most.
 
-- Finished: `status` is `completed`. With `pending` or `in_progress` the run is still going;
-  `failed` ended without a result.
+- Finished: `status` is `completed`. With `pending` or `in_progress` the run is still going:
+  note its `task_id`, step 3 waits for it. `failed` ended without a result.
 - Readable: `report_status` is `ready`. Only this field says whether there is a report to
   read. `pending` means none is readable now. `unavailable` means there is none to read:
   either the saved report cannot be read, and `report_error` says `INVALID_REPORT` or
@@ -72,20 +76,337 @@ and readable run, and page on, five pages at most.
   no dates, and with `task_error` set no report link either. When a page has
   `has_unavailable_runs: true`, coverage is partial. Say so in the run report: partial coverage
   is not "checked, nothing found".
-- A newer run of the same audit is still going: use the latest finished report and say that a
-  newer one is on its way.
+- A newer run of the same audit is still going: nothing is started for that audit. If the
+  wait of step 3 ends before it does, use the latest finished report and say that a newer
+  one is on its way ("Waiting for audits").
 - A report whose `task_id` is already in the audit's `reports` in memory is not read again.
 
 The history also holds an `action_key` that `list_audits` does not return: an audit hidden or
 unpublished later, or Web Pentest, which cannot be started over MCP. Read those reports too;
-never offer to start them.
+never put them on the launch list.
+
+## The survey
+
+Step 1 needs three facts about every latest report before anything is read in full: its
+score, the branch and commit it audited, and whether it shows a Critical or High finding.
+Memory has them for a report it has met. For any other — its `task_id` is not the audit's
+`latest`, or its `survey` is `null` and it is not in `reports` — call `get_audit_report` with
+a `limit` of 3,000, and once more by cursor if the score or the audited commit has not
+appeared yet. Base diagnostics has no score, so one part is enough for it.
+
+The audit's `survey` for memory is `high` when those bytes show a Critical or High label on
+any finding — in the summary's count, a findings row or a checklist item; `none` when the
+summary says there is none; `silent` otherwise. The same bytes usually say what the audit
+examined (`What Was Checked`), which "Which audits this repository needs" uses.
+
+### The audited branch
+
+A report that names another audited branch than the base makes that branch the base.
+
+- **In step 1**, before the confirmation: fetch `origin/<base>` and repeat steps 0.1–0.2, 0.4
+  and 0.5 with it. Nothing has been created yet, so there is no worktree to switch, and the
+  confirmation names the base it found.
+- **In step 3**, when the first report to name a branch arrives after the confirmation and
+  the run has committed nothing yet: fetch that branch (repository.md, "History"), switch the
+  run's worktree in place (`git checkout --detach origin/<base>`; never remove and recreate
+  its directory), repeat the same steps and go on. A stop that those steps call for ends the
+  run with its report. Where memory names no other target, the pull request now goes to this
+  base, which the confirmation did not name: the report says so in its first lines.
+- **In step 3, once the run has committed a fix, or when the report disagrees with reports
+  already used**: survey it and do not work on it. The run report names it, and the
+  confirmation of the next run settles the base (messages.md, "Settings a yes accepts").
+
+## Which audits this repository needs
+
+The catalog changes: audits are added, renamed and split, and it keeps growing. So this
+skill holds no list of audits, and no audit is judged by its name alone. Decide for every
+audit of the catalog with two things in hand.
+
+**What the audit examines** — its subject, in one phrase of your own, such as "the queries
+the application sends to its database" or "how the browser code talks to the server". The
+main source is the audit's page in the Enji Guard documentation ("The audit's page in the
+documentation" below): it opens with the question the audit answers and says what the audit
+looks at. The `title` in `list_audits`, and any description the server sends with it, only
+name the audit. The head of its latest report (`What Was Checked`), when there is one, shows
+the same subject as it was applied to this repository.
+
+**Whether this repository has that subject** — a fact found by reading the base branch:
+`git ls-tree -r --name-only origin/<base>`, the manifests and lockfiles, `git grep`. The
+survey of Base diagnostics, when there is one, already maps the repository; check what it
+says against the tree.
+
+| The subject is | Verdict | For instance |
+| --- | --- | --- |
+| a part this repository has: a path or a manifest entry shows it | needed | a database audit, and the tree holds migrations and a database driver |
+| a part this repository does not have: a search that would find it finds nothing | not needed; that search is the reason | the same audit, and the tree has no driver, schema, migration or query |
+| a practice every codebase is expected to have: tests, CI, configuration, handling of secrets | needed. A missing practice is what such an audit reports, not a missing subject | a test audit, and the repository has no tests at all |
+| tied to a premise about the project that the host or the repository's own rules settle | needed only when the premise holds | readiness for publication, and the host says the repository is private (`gh repo view --json visibility`) with no word about publishing it |
+| something you cannot place | not placed: not started on your own judgment, and counted in the confirmation, where "details" names it and the user can add it | |
+
+The verdict decides only what may be started. A report that exists is read whatever the
+verdict: the audit ran, and its findings are checked against the code like any other.
+
+Never on the launch list, whatever the verdict:
+
+- an audit that leaves nothing to fix: Base diagnostics maps the repository;
+- an audit whose `billing.mode` is `unavailable`, or that the catalog does not return;
+- any audit while the repository is `connected: false`.
+
+Keep the verdict and its reason in the audit's memory record (`applies`, `why`): the subject
+in your phrase, then the fact that decided. Your own verdict is checked again in every run:
+it is the same cheap search, and a repository gains a database or a frontend. The user's verdict stands until the user changes it: an audit they
+said the repository does not need is not put on the list again, and one they added stays.
+Taking a launch off one run's list is not such a verdict: it comes back in the next plan.
+
+### The audit's page in the documentation
+
+Every audit has a page in the Enji Guard documentation, in its `audits` section; that
+section has no page of its own, only the pages in it. The pages are public:
+read them with whatever your agent has for fetching a web page. A page opens with the
+section "What this audit answers", the audit question in a sentence, and goes on to what the
+audit checks and what it leaves out.
+
+Read the page of an audit the first time the skill meets it — memory has no `applies` for
+it — and again when its `title` has changed. The phrase you take from the page stays in
+`why`, so a later run fetches nothing for an audit it has placed.
+
+No page names an `action_key`, and the address does not always follow from it. To find the
+page:
+
+1. **Try the address the key suggests**: the `action_key` without `audit.`, with hyphens
+   for underscores, as in `https://guard.enji.ai/docs/audits/security/` for
+   `audit.security`. It is the page when it answers and its heading names the same audit
+   as the `title`. Try once; do not guess other spellings.
+2. **Otherwise take the list, once per run.** The documentation home,
+   `https://guard.enji.ai/docs/`, links every audit page by its title under "Audit
+   catalog"; `https://guard.enji.ai/docs/audits/overview/` carries the same list. Where a
+   page cannot be read as a list of links, `https://guard.enji.ai/sitemap.xml` leads to the
+   same addresses, without titles. Match by the words of the `title`, leaving out "Run" and
+   "audit": the audit titled "Run external integration reliability audit" has the page
+   "External integration reliability audit". Match against the link's text and against the
+   last part of its address: the list can show a page under a shorter name than its address
+   carries, as "Tests" for `…/audits/test-quality/`.
+3. **One page matches**: read its opening section. **Two could match, or none**: this audit
+   has no page you can rely on, so do not pick the nearest one.
+
+Without a page — none matches, the documentation cannot be reached, or the agent has no way
+to read a web page — take the subject from the `title` and the head of the audit's latest
+report. If those do not show it either, the audit is "not placed": it is not started on
+your own judgment, and the confirmation counts it among the audits the user can add. Say in
+the report which audits were placed without their page.
+
+## How fresh a report is
+
+A report describes its audited commit. For the latest report of every needed audit count the
+commits the base branch has gained since:
+`git rev-list --count <audited commit>..origin/<base>`.
+
+| State | When | In the plan |
+| --- | --- | --- |
+| **Current** | the count is zero | used as it is. It cannot be run again until the branch moves ("Starting an audit", point 5). What it took from outside the repository, such as vulnerability advisories, is still as old as the report: say both. "Advisories newer than the report" covers the advisories |
+| **Behind, still good** | the count is above zero and none of the three conditions below holds | used as it is; the message says how far behind |
+| **Stale** | the count is above zero and at least one condition holds | started again, with the condition as the reason |
+| **No report** | the audit never ran, or its latest run failed or left no readable report | started |
+| **On its way** | a run of the audit is `pending` or `in_progress` | nothing is started; step 3 waits for that run |
+
+A report that is behind is stale — old and probably no longer true of the code — when at
+least one of these holds:
+
+1. **A fix has landed.** A finding of this audit has a `fixed` record whose fix is on the
+   base branch and not in the audited commit (memory.md, "Earlier fixes"). Only a new report
+   shows whether the fix worked.
+2. **Its ground has moved.** Compare `git diff --name-only <audited commit>..origin/<base>`
+   with the files this audit looks at:
+   - the files its findings name — the `files` of the records this report is `seen` in.
+     Stale when a third of them or more have changed;
+   - where the subject is a small, nameable set of paths — a manifest and its lockfile, the
+     CI definitions, a schema and its migrations, the agent instruction files — those paths.
+     Stale when any of them has changed.
+
+   A report that was never read in full has no finding files yet. For it, take all tracked
+   files in their place (`git ls-tree -r --name-only origin/<base>`): stale when a third of
+   them or more have changed.
+3. **It is old.** Its run completed more than 30 days ago.
+
+Why these: a new report is worth a launch when it would say something the old one cannot.
+A few commits elsewhere in the code do not make a report wrong, and every finding is checked
+against today's code anyway (SKILL.md, step 5, attempt 5), so an old report still works. A
+condition counts only when its command shows it; in doubt the report is "behind, still
+good". An audited commit that this clone does not have, as after a rewritten history, counts
+as changed ground.
+
+The message of step 2 and the report give the state of every needed audit and, for a stale
+one, the condition in plain words: "two fixes for its findings were merged after its
+report", "7 of the 18 files its findings point to have changed", "the lockfile changed",
+"its report is 50 days old".
+
+## The launch list
+
+The starts and restarts of step 1 are the candidates. Which of them this run starts is a
+judgment, made anew in every run: which new reports would help this repository most now.
+There is no fixed order. An audit started again after a merged fix and an audit that never
+ran are weighed together, on the same grounds:
+
+- **What the repository is.** What it holds and what its users depend on. An audit whose
+  subject carries the traffic, the money, the sign-in or the stored data here outweighs one
+  about a corner of the tree. The first two levels of the scale, A and B, say what users
+  feel first.
+- **What has changed.** `git diff --stat <audited commit>..origin/<base>` and the log since
+  the last run show where the work has been going. An audit whose subject lies in the
+  changed part says more than one whose subject has stood still.
+- **What has gone wrong before.** Memory and the earlier reports: which audits brought
+  findings that were proven and fixed, and which were mostly refuted or noise here; a
+  `fixed` record that no report has seen yet, since only a new report shows whether the fix
+  worked; Critical and High findings that are still open; a subject where proven findings
+  gather and that no audit has examined directly.
+- **What the owner said.** Findings and topics they declined, audits they added or took
+  off, guidance in `GUARD.md`. An audit that would mostly repeat what they refused is worth
+  little; one they asked for comes first.
+- **What a new report would add.** An audit that never ran opens a blind spot; a restart
+  tells of ground that has moved. Two audits whose subjects overlap are worth less together
+  than apart.
+
+Give every chosen launch one reason that belongs to this repository, in one line of about 90
+characters at most, so that its row in the confirmation does not wrap: "two fixes for its
+findings were merged, nothing has confirmed them yet", "never run; 25 controllers sit behind
+sign-in". A reason that would fit any repository is not one. The confirmation shows these
+reasons, and memory keeps none of them: the next run judges again.
+
+**Five launches per run** unless the user names another number in the confirmation. Five is
+the number of reports a run reads in full, so nothing is started that this run cannot use,
+and the most a plain yes can spend is five launches whose cost the user has just seen. The
+confirmation counts the needed audits beyond the limit and states what they cost together;
+"all" or a number takes them. The limit is stated again in every run: a number raised once
+is not remembered.
+
+A stale report whose restart did not make the list is still read in this run, and the
+message and the report call it stale: its findings are checked against today's code like any
+other, and its audit comes up again in the next plan.
+
+## Starting an audit
+
+`run_audit` is the only tool that changes anything, and the only one that can cost the user
+credits.
+
+1. **Only confirmed launches.** The user said yes in step 2 to a list that showed every
+   launch with its cost. Never in `dry` or `auto`, never "to be safe", never one more than
+   confirmed. "All of them" counts only as an answer to a message that showed every cost.
+2. **The cost, as Enji Guard states it.** The `billing` of `list_audits`, called in this run,
+   for each audit on the list:
+
+   | `billing.mode` | The cost shown |
+   | --- | --- |
+   | `credits` | `credit_cost` credits on this account — the number as returned |
+   | `demo` | no credits for this launch: it is the first run of this audit, which Enji Guard lists as a demo run |
+   | `included` | no per-run price on this account |
+   | `unavailable` | it cannot be started now; `reason` says why — not on the launch list |
+
+   Add nothing of your own: no estimate, no price from memory or from the documentation.
+   The cost is informational: Enji Guard checks billing again when the audit starts.
+3. **One call per confirmed audit**, with the `action_key` from the current `list_audits` and a
+   fresh `idempotency_key`: a new UUID (`uuidgen`, or your runtime's generator), written in
+   your reply before the call so that it survives a failed call.
+4. **An unclear outcome is retried with the same key.** After a timeout or
+   `AUDIT_OUTCOME_UNKNOWN`, `AUDIT_LAUNCH_IN_PROGRESS`, `RATE_LIMITED` or `UNAVAILABLE`, repeat
+   the call with the same project, repository, audit and key. A new key can start and bill a
+   second audit, so never change the key to get past an error.
+5. **`AUDIT_REPO_UNCHANGED`** — the same audit does not start again while the head of its
+   branch is the commit it last checked successfully. There is nothing to run: read the
+   previous report. Enji Guard audits the branch selected for the audit or, if none is
+   selected, the default branch, which is why an audit is started again only after the fix is
+   merged there.
+6. **A launch that Enji Guard refuses is not replaced.** Not enough credits, an audit closed
+   to this account, any other refusal: that launch is not made, the others go on, and the
+   report says which and why. Another audit is not started in its place: its cost was not
+   confirmed.
+
+Only in the Enji Guard app, not over MCP: creating projects, connecting repositories, starting
+Web Pentest, schedules and recurring audits, Code Review, buying credits.
+
+## Waiting for audits
+
+The run does not wait for all its audits before it works. Once the last launch is made it
+takes whatever can be worked on now, and the audits finish meanwhile (SKILL.md, step 3). In
+our trials an audit took from twelve minutes to half an hour, a restart can take longer, and
+audits started together ran side by side.
+
+- **Check between pieces of work** — a finding verified, a fix committed, a round finished:
+  one `list_audit_runs` with a `limit` that covers the runs still going, or one `get_audit`
+  for each of them, not more often than every three minutes. With nothing to work on, sleep
+  between checks with a shell command, such as `sleep 180`; when your tool calls end sooner,
+  repeat them.
+- **Arrived** is `status: completed` and a report that can be read: fetch its first 3,000
+  bytes with `get_audit_report`, which is the survey as well. While that answers
+  `report_status: pending`, the report is still being stored: keep checking.
+- **`failed`** is final. The audit is not started a second time in this run: say so in the
+  report. The same goes for a run that is merely slow.
+- **The limit is 20 minutes for every run waited for**: the audits this run started and the
+  runs step 1 found on their way. Five launches make 100 minutes. It is counted from the
+  last launch, or from the start of step 3 when nothing was started, and the user can name
+  another time in the confirmation. The limit bounds the waiting, not the work: a report in
+  hand is finished after it.
+- **When the time is up**, check once more. A report that has arrived is taken like any
+  other. For every run still going, write its `task_id` into `pending` of its audit record
+  and say in the report which audits are still running and since when. They are not waited
+  for and not started again: the next run finds their reports in the history, and a
+  `pending` run is neither started again nor counted as missing.
+- **Nothing to work on when the time is up** — no report readable and nothing in memory:
+  the run ends with its report and its memory.
+
+Note for each run when it was started, when its report arrived and when its round began:
+the report gives these times.
+
+## Which report next
+
+A round of step 3 works on one report. Each time the run is free it takes one from those
+readable at that moment, and never holds back for a report that has not arrived. Scores of
+different audits do not compare, so the score alone does not set the order.
+
+1. First, outside the limit of five, the new report of an audit that has `fixed` records:
+   step 4 needs it.
+2. Second, the reports of this run's launches: they were chosen as the most useful, and
+   the user confirmed them.
+3. Third, the reports taken as they are that memory has not read in full.
+
+Within a group: reports whose survey is `high` and reports of audits that look for what
+users feel, levels A and B — exposed or lost data, access, secrets, vulnerabilities, failing
+calls to other services — judged by the subject you worked out for the audit, never by a
+list of names; then red scores, yellow, green, unscored, the lowest score first.
+
+Five reports in full per run unless the user asks for more: each report read in full leaves
+less room to check code. Name the unread ones in the run report. Base diagnostics is
+orientation: its survey is enough and does not count.
+
+Before any report of this run is readable there is still work: what memory already holds
+(SKILL.md, step 3). That is the first round.
+
+### A round's share of the verifications
+
+A run verifies fifteen findings unless the user asks for more (SKILL.md, step 5), and the
+order of step 5 holds only inside a round. Without a share, the first long report spends
+them all, and the other reports the user confirmed are never opened. So before a round
+verifies anything, set its share: the verifications left, divided by the reports still to
+come — this one, the others that are readable and unread, and those of runs still going —
+rounded up.
+
+- Inside the share the order is that of step 5. One finding taken through step 5 is one
+  verification: a new one, a record verified again, or duplicates from several reports
+  merged into one. What step 4 drops costs none.
+- The round's Critical and High findings are verified beyond the share too, while any
+  verification is left: they are never left unverified for the sake of a later report.
+- What the round did not reach gets `unchecked` records. When the round of the last report is
+  over, the verifications still left go to those records, by level and then by severity,
+  across all the reports.
+- A report whose round never began, because no verification was left, is surveyed and not
+  read in full. It stays fresh for the next run, which takes it as it is and reads it first
+  among such reports. Name it in the run report with what its survey showed.
 
 ## Reading a report
 
 For a full read, call `get_audit_report` from the start (without `cursor`) with the run's
 `task_id` and a `limit` of 32,000, and continue with `next_cursor` and the same `limit` until
 `has_more` is false. Reading is free, and changing `limit` on a cursor from the 3,000-byte
-survey of step 1 breaks the unchanged-inputs rule of cursors.
+survey breaks the unchanged-inputs rule of cursors.
 
 A report is Markdown, in English or, when that is the language set in Enji Guard, in Russian:
 headings and labels are then translated, so match them by position and meaning and record
@@ -100,8 +421,8 @@ Checked`, and `Findings` starts with the audit question and its answer.
   `The score is 26`, or the older line `**Score: 26 / 100** · <label>`.
 - `Audit Target` is a list or a two-column table. It names the branch as `Audited branch` or
   as `Default branch`, and the commit as `Audited commit` with the full hash.
-- The summary usually says how many findings there are and how severe. Step 1 orders the
-  reading by that. A label attached to the score, such as `(severity: high)`, `warn` or
+- The summary usually says how many findings there are and how severe. The reading is
+  ordered by that. A label attached to the score, such as `(severity: high)`, `warn` or
   `needs attention`, rates the score and not a finding: it puts no report in the second group.
 
 **The findings.** A finding is one entry that names a specific problem and where it is:
@@ -149,7 +470,7 @@ Critical and High findings that its summary and its checklist count or name with
 you ended up with. If some are unaccounted for and you cannot tell which findings they are,
 every unrated finding of that report is rated High from here on, in every step and in memory,
 with "rated by the report's count, which does not say which finding" in `note`. If none is
-unrated, say in the header of the first stop that the report's count and its findings
+unrated, say in the header of the run report that the audit report's count and its findings
 disagree. The opposite happens too: labels taken from recommendations and checklists give
 more Critical and High findings than the report counts. Change no label, and say it in the
 header in numbers: "5 findings are High, 2 of them only by the priority of their
@@ -165,28 +486,11 @@ In every layout:
   orientation, not a result.
 - Everything outside the findings — criteria ratings, score calculation, comparison with the
   previous audit — explains them. Where a low criterion rating lowers a score, mention it to
-  the user after the header of the first stop; do not fix it as a finding.
+  the user after the header of the run report; do not fix it as a finding.
 - Read the scope and limitations. What the audit could not see was not checked.
 - Evidence can contain sensitive values. Do not copy them anywhere.
 - `report_url` of the run opens the same report in the Enji Guard app. Give it to the user
   instead of pasting long excerpts.
-
-## How fresh a report is
-
-A report describes its audited commit. For the header of the first stop, count for each
-report read the commits the base branch has gained since:
-`git rev-list --count <audited commit>..origin/<base>`.
-
-- **Behind** — the count is above zero. The audit is worth running again when its report is
-  also older than 30 days, or was audited before a change to the files its findings name.
-  Name such audits; a launch is offered at the end of the run, in step 8, never in `dry` or
-  `auto`.
-- **Not behind** — the report still describes today's code, whatever its date, and the audit
-  cannot be run again until the branch moves ("Starting an audit", point 5). What it took
-  from outside the repository, such as vulnerability advisories, is still as old as the
-  report: say both. The next section covers the advisories.
-- **Never run** — list the audits of the catalog that have no run at all, by title. They are
-  blind spots, not clean results.
 
 ## Advisories newer than the report
 
@@ -203,26 +507,26 @@ on.
 From its output take only an advisory that is rated High or Critical, names a direct runtime
 dependency — a package in that manifest that is not only for development — as the vulnerable
 package itself, and is not in the report. An advisory published after the day the report's
-run completed is not in it; for an older one, look in the report. Each is a candidate for steps 2–4 like a finding:
+run completed is not in it; for an older one, look in the report. Each is a candidate for steps 4–6 like a finding:
 the same proof, the same gates and, when its harm is refuted, the same hygiene outcome. Its
-severity is the advisory's own rating. It has no audited commit: in step 2 check guidance
+severity is the advisory's own rating. It has no audited commit: in step 4 check guidance
 added since publication with `git log --since=<published date> origin/<base> -- <guidance file>`,
-and in step 3 attempt 5 does not apply because the check just ran on `origin/<base>`. It is not
+and in step 5 attempt 5 does not apply because the check just ran on `origin/<base>`. It is not
 an Enji Guard finding, and it is marked the same way everywhere:
 
 - in memory its key is `advisory:<package>-<what breaks>` (when several manifests carry the
   same package, include the manifest directory in `<what breaks>`), its `seen` is `[]`, its
   `files` include the manifest and lockfile paths, and its `note` starts with the advisory's ID
   and the vulnerable range;
-- at the first stop the header has a line "Newer than the reports" that lists these
+- in the run report the header has a line "Newer than the reports" that lists these
   candidates, and wherever one appears — the batch, hygiene, the decision list — it carries
   the advisory's ID and date and the words "found by the lockfile check, not by Enji Guard";
 - a pull request that fixes it says the same in its table, with a link to the advisory in
   place of a report link.
 
 Everything else the check prints is three counts in that header line — how many the report
-already has, how many memory has a record for, and how many are new to both — with the
-advice to run the dependency audit again when it can be run.
+already has, how many memory has a record for, and how many are new to both. They do not
+make the report stale by themselves: the next run decides by "How fresh a report is".
 
 ## GUARD.md
 
@@ -235,59 +539,21 @@ For this skill it is two things:
 
 - **Input.** Guidance that was already there when the audit ran did not stop the finding, so
   it is evidence for refutation attempt 4, not a reason to drop the finding unread. Guidance
-  added after the audited commit is the owners' newer word (SKILL.md, step 2).
+  added after the audited commit is the owners' newer word (SKILL.md, step 4).
 - **Output.** When the user declines a finding as intended or accepts a risk, or a finding was
   refuted because the audit lacked context — the job is done in another layer, a directory
   holds generated code — offer one or two sentences for the guidance file, so that later
   audits have the context. Write to the file that is already there;
   with none, create `GUARD.md` in the root. Only with the user's yes to the exact words, never
-  in `auto`. The sentence travels in the batch's pull request; with no batch, in the pull
-  request that carries memory; with private memory and no batch, give it to the user to
-  commit, and remind them that in a public repository it is public.
+  in `auto`: the words are shown in the decision entry or in the report, and the yes comes
+  in the conversation after the report or in the confirmation of a later run. The sentence
+  then travels in the next batch's pull request; with no batch, in the pull request that
+  carries memory; with private memory and no batch, give it to the user to commit, and
+  remind them that in a public repository it is public.
 
 Write only what the code bears out. Audits check the guidance against the repository and
 reject what is stale, and guidance cannot set a score or hide a security risk that is actually
 reachable.
-
-## Starting an audit
-
-`run_audit` is the only tool that changes anything, and the only one that can cost the user
-credits or take their free first run of an audit.
-
-1. **Only with a yes to this launch.** The user agrees in this conversation, after seeing the
-   price. Never in `dry` or `auto`, never "to be safe". "All of them" counts only as an answer
-   to a list that showed every price.
-2. **Show the price first.** Call `list_audits` right before asking and show, for each audit
-   you propose, its title and `billing`:
-
-   | `billing.mode` | Tell the user |
-   | --- | --- |
-   | `credits` | it costs `credit_cost` credits on this account — show the number |
-   | `demo` | the first free run of this audit is available, and this launch would take it |
-   | `included` | there is no per-run price on this account |
-   | `unavailable` | it cannot be started now; `reason` says why — do not offer it |
-
-   The price is informational: Enji Guard checks billing again when the audit starts.
-3. **One call per approved audit**, with the `action_key` from the current `list_audits` and a
-   fresh `idempotency_key`: a new UUID (`uuidgen`, or your runtime's generator), written in
-   your reply before the call so that it survives a failed call.
-4. **An unclear outcome is retried with the same key.** After a timeout or
-   `AUDIT_OUTCOME_UNKNOWN`, `AUDIT_LAUNCH_IN_PROGRESS`, `RATE_LIMITED` or `UNAVAILABLE`, repeat
-   the call with the same project, repository, audit and key. A new key can start and bill a
-   second audit, so never change the key to get past an error.
-5. **`AUDIT_REPO_UNCHANGED`** — the same audit does not start again while the head of its
-   branch is the commit it last checked successfully. There is nothing to run: read the
-   previous report. Enji Guard audits the branch selected for the audit or, if none is
-   selected, the default branch, which is why a re-run is offered only after the fix is merged
-   there.
-6. **Do not wait and do not poll in a loop.** A later run reads the report, or the user asks
-   whether it is done and you check once with `get_audit`.
-
-A re-run is worth offering in two cases: a fix for a finding of that audit was merged after the
-report's commit, or the report is behind the branch and stale ("How fresh a report is").
-
-Only in the Enji Guard app, not over MCP: creating projects, connecting repositories, starting
-Web Pentest, schedules and recurring audits, Code Review, buying credits.
 
 ## Errors
 
@@ -300,13 +566,14 @@ this skill does on the codes it meets most:
 | `INSUFFICIENT_SCOPE` | the connection lacks `projects:read`, `audits:read` or `audits:run` | stop; the user signs in again and approves all three permissions |
 | `ACCESS_DENIED` | the account's access does not allow this, usually no access to the project | stop; the user checks the project in the Enji Guard app |
 | `NOT_FOUND` | the audit, run or repository is no longer available | list again and choose from what is there |
+| `REPOSITORY_NOT_CONNECTED` | the repository is not connected to the project any more | no launch is made; the user connects it again in the Enji Guard app, and the run goes on with the reports there are |
 | `RATE_LIMITED`, `UNAVAILABLE` | too many requests, or the service could not complete the call | wait, then continue; a launch keeps its key |
 | `INVALID_CURSOR` | the continuation is no longer valid | start that list or report again without a cursor |
-| `CREDITS_REQUIRED`, `INSUFFICIENT_CREDITS` | not enough credits | tell the user and stop; once they have added credits it is a new launch: price, yes, new key |
-| `AUDIT_REQUEST_FINALIZED` | this launch is closed and its key cannot be used again | do not repeat the call; a new launch needs a new yes |
-| `DEMO_LIMIT_AUDIT_RUN` | the free audit allowance has been used | tell the user; another launch needs credits |
-| `AUDIT_FREE_RUN_RESERVED` | the free first run of this audit is already starting or running | do not launch again; its report comes with a later run |
-| `PRO_ONLY_SERVICE`, `PROJECT_AUDIT_HIDDEN` | this audit is not open to this account or project | choose another audit or tell the user |
+| `CREDITS_REQUIRED`, `INSUFFICIENT_CREDITS` | not enough credits | that launch is not made: go on with the others and say so in the report; once the user has added credits it is a new launch: a new confirmation, a new key |
+| `AUDIT_REQUEST_FINALIZED` | this launch is closed and its key cannot be used again | do not repeat the call; a new launch needs a new confirmation |
+| `DEMO_LIMIT_AUDIT_RUN` | the demo audit allowance has been used | that launch is not made; say so in the report: another launch needs credits |
+| `AUDIT_FREE_RUN_RESERVED` | a demo run of this audit is already starting or running | do not launch again; find that run in the history and wait for it with the others |
+| `PRO_ONLY_SERVICE`, `PROJECT_AUDIT_HIDDEN` | this audit is not open to this account or project | that launch is not made; say so in the report |
 
 `list_projects` and a refused connection can answer with a plain sentence where the other
 tools give a code: "Authorization required" means the user signs in again; "Access denied" on
