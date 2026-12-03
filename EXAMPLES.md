@@ -329,7 +329,8 @@ What the agent does:
 
 1. Finds shared memory on the base branch and a signed-in `gh`. Without either it would stop:
    the first run in a repository is always attended.
-2. Finds no open pull request of an earlier run. With one open, it would stop with one line.
+2. Finds no open pull request of an earlier run. With one open, it would stop with one line:
+   a scheduled run opens one pull request and never a second beside it.
    Had the last one been closed without merging, it would keep that run's verdicts and mark
    its fixes as declined instead of proposing them again.
 3. Collects, drops, verifies and selects as in the default mode, without the confirmation

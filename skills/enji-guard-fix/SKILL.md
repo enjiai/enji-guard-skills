@@ -90,6 +90,8 @@ on. Two modes named, or any doubt: `dry`.
   earlier pull request is still open; missing either, it stops;
 - it never calls `run_audit`, never edits `GUARD.md`, never ships a schema migration, a change
   to a CI or automation file or a fix for a level E finding, and never takes the second tier;
+- it opens one pull request per run, also where the rules want one per topic, and stops with one
+  line while any pull request of this skill is open: nobody is there to watch them pile up;
 - a `ready` finding it may not ship — a migration, a CI file, a level B fix with private
   memory — stays `ready`, is passed over when the batch is chosen, and is named in the report;
 - nobody answers it: where the default mode puts a choice into the confirmation, `auto` takes

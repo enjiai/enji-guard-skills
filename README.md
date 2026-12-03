@@ -154,8 +154,10 @@ questions. It is on only when the launch message is the invocation followed by t
 `auto`, as in `$enji-guard-fix auto`. It needs memory left by an earlier attended run, an
 Enji Guard connection that is already signed in, and a signed-in `gh` or `glab`. It never starts
 audits, never merges, never edits `GUARD.md`, never ships a schema migration or a change to
-CI, and leaves whatever needs your decision in a list. While an earlier pull request is
-open it stops, review comments or not: answering reviewers needs you.
+CI, and leaves whatever needs your decision in a list. It opens one pull request per run,
+also where your rules want one topic per pull request. While an earlier pull request of the
+skill is open it stops, review comments or not: answering reviewers needs you, and nobody is
+there to watch pull requests pile up.
 
 ## What happens in a run
 
