@@ -213,9 +213,9 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
    bytes and note the score, the audited branch and commit, and whether a Critical or High
    label shows (enji-guard.md, "The survey"). If the reports were taken from another branch,
    that branch is the base: fetch `origin/<base>` and repeat steps 0.1–0.2, 0.4 and 0.5
-   (enji-guard.md, "The audited branch"). If reports disagree, take the branch of the
-   newest ones and say so in the confirmation; `auto` stops. Still no memory once the base is certain: a first run. `auto` stops, `dry` goes on
-   without, and the default mode puts the memory choice into the confirmation.
+   (enji-guard.md, "The audited branch"). If reports disagree, take the branch of the newest
+   and say so in the confirmation; `auto` stops. Still no memory once the base is certain: a
+   first run. `auto` stops, `dry` goes on without, the default mode puts the choice in the confirmation.
 4. **Which audits this repository needs.** Decide for every audit of the catalog from what
    the Enji Guard documentation says the audit examines and from facts of this repository,
    never from a name alone (enji-guard.md, "Which audits this repository needs").
