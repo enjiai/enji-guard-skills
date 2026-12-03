@@ -89,7 +89,7 @@ not reformat each other's work:
 
 ```json
 {"version":1,"run":"2026-12-01T0905Z-4f2a9c1e",
-"repository":{"project_id":"7d2b6c1e-3a54-4f0b-9c8e-5a1d2e3f4b6c","repo_id":"repo_c41f9a2e-6b7d-4e15-8a30-9d2c7b5e1f04","name":"fenwold-market/checkout-service","base":"main","target":null},
+"repository":{"project_id":"7d2b6c1e-3a54-4f0b-9c8e-5a1d2e3f4b6c","repo_id":"repo_c41f9a2e-6b7d-4e15-8a30-9d2c7b5e1f04","name":"fenwold-market/checkout-service","base":"main","target":null,"merge":null},
 "audits":[
 {"action_key":"audit.tests","latest":"0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20","date":"2026-11-24","commit":"b7e3d0a94c1f58267a9e0d3b5c8f1a2e4d6b7c90","score":26,"survey":"high","reports":["0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20"],"applies":true,"why":"a practice every codebase needs; tests live in src/**/*.test.ts","pending":null}
 ],
@@ -107,13 +107,13 @@ finds the pull request by its branch.
 Do not type the file by hand: with twenty records that goes wrong. Keep the records as data
 during the run and format them with a script that enforces the key order of the tables below,
 fills omitted fields with `null` or `[]`, sorts `files`, and checks the invariants under
-"Statuses". Any language on the machine will do. In Python, reading the whole memory as
+"Statuses" and the form of `repository.merge`. Any language on the machine will do. In Python, reading the whole memory as
 ordinary JSON from standard input:
 
 ```python
 import json, sys
 
-REPO = ("project_id", "repo_id", "name", "base", "target")
+REPO = ("project_id", "repo_id", "name", "base", "target", "merge")
 AUDIT = ("action_key", "latest", "date", "commit", "score", "survey", "reports", "applies", "why", "pending")
 FINDING = ("key", "title", "level", "severity", "status", "files", "seen", "reviewed", "proof", "note", "fix")
 STATUSES = {"unchecked", "ready", "fixed", "resolved", "needs-human", "parked", "noise", "refuted", "declined"}
@@ -123,6 +123,9 @@ if m.get("version") != 1:
     raise SystemExit(f"unsupported memory version: {m.get('version')}")
 pick = lambda r, ks: {k: r.get(k) for k in ks}
 line = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
+repo = pick(m["repository"], REPO)
+if repo["merge"] is not None and not str(repo["merge"]).startswith("user: "):
+    raise SystemExit("repository.merge is null or the user's own words, starting with 'user: '")
 audits = []
 for a in sorted(m.get("audits") or [], key=lambda r: r["action_key"].encode()):
     ar = pick(a, AUDIT)
@@ -141,7 +144,7 @@ for f in sorted(m.get("findings") or [], key=lambda r: r["key"].encode()):
         raise SystemExit(f"{r['key']}: declined requires note")
     findings.append(r)
 rows = lambda rs: [",\n".join(line(r) for r in rs)] if rs else []
-out = [f'{{"version":1,"run":{line(m["run"])},', f'"repository":{line(pick(m["repository"], REPO))},',
+out = [f'{{"version":1,"run":{line(m["run"])},', f'"repository":{line(repo)},',
        '"audits":[', *rows(audits), '],', '"findings":[', *rows(findings), ']}']
 sys.stdout.write("\n".join(out) + "\n")
 ```
@@ -156,6 +159,7 @@ The `repository` record:
 | `name` | its provider path, as `list_repositories` returns it |
 | `base` | the base branch |
 | `target` | the branch pull requests go to, as a confirmation settled it, which can be the base itself (repository.md, "Where the pull request goes"); `null` while no confirmation has settled it, and the base is then used |
+| `merge` | the user's standing word that the skill may merge its own pull requests (pull-request.md, "Merging on the user's word"). `null` is off. Otherwise one line that starts with `user:` and holds their words and the date, as in `user: always merge when the checks are green, 2026-12-01`. It is written only when the user asks for merging to stay on, and goes back to `null` when they withdraw it; a word for one run is never written here, and the skill never sets the field on its own judgment. A file without the key reads as off |
 
 An audit record, one for every audit of the catalog and every audit met in the run history,
 read or not. An audit that never ran has `null` in `latest`, `date`, `commit`, `score` and
@@ -274,6 +278,9 @@ confirmation can change this run's batch, one given after the report waits for t
 - **Data or access for a finding that could not be verified** — note it and verify again.
 - **An unclear answer** — the record stays as it was. Say what you understood and what is
   missing; do not guess.
+- **A word about merging** changes no finding record. "Always merge" and "never merge"
+  set and clear `repository.merge`; a word for one run is not written anywhere
+  (pull-request.md, "Merging on the user's word").
 
 A `declined` finding comes back only when its `files` change or Enji Guard raises its
 severity, and then only to the decision list, with the earlier answer quoted (SKILL.md, step 4).

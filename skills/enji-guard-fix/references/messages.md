@@ -49,14 +49,17 @@ In this order:
 5. **What a yes sets off.** Two or three lines, in your own words in the user's language:
    start these audits; as each report is ready, check its findings against the code and
    fix a small batch that is easy to undo; push the branch and open one pull request
-   against `<target>`; nothing is merged, and whatever needs the user's decision comes back
-   as a list. A setting that changes this outcome changes this sentence instead of adding a
-   line: with no push access it ends "the work stops at a branch in this clone and no pull
-   request is opened"; where a required check cannot run here, the pull request is "a
-   draft until that check has passed in its CI"; with a target other than the base, that
-   target is named; where the repository
-   wants one topic per pull request, "one pull request" becomes "up to three pull requests,
-   one per topic".
+   against `<target>`; nothing is merged unless the answer says "merge"; whatever needs the
+   user's decision comes back as a list. A setting that changes this outcome changes this
+   sentence instead of adding a line: with no push access it ends "the work stops at a
+   branch in this clone and no pull request is opened"; where a required check cannot run
+   here, the pull request is "a draft until that check has passed in its CI"; with a target
+   other than the base, that target is named; where the repository wants one topic per pull
+   request, "one pull request" becomes "up to three pull requests, one per topic". With the
+   user's standing word in memory, the clause about merging becomes "I merge my own pull
+   requests once their checks are green and nobody has asked for anything, as you said on
+   <date>; say "no merge" to skip it this time". That clause stays in the message itself
+   and is never folded: a yes to this message is then a yes to the merge.
 6. **The folded line.** "<N> more settings, <M> decisions waiting and <K> other offers: say
    "details"." It counts the settings a yes accepts that apply (the first table below), the
    open decisions, and the other offers that a plain yes does not cover (the second table).
@@ -104,6 +107,7 @@ the exception: point 4 already offers it in the message itself.
 | a small fix for a finding rated Critical or High whose harm was refuted | memory holds one on offer |
 | a sentence for `GUARD.md` | one is waiting for approval: the exact words (enji-guard.md, "GUARD.md") |
 | low-risk cleanups | always, in five words: taken only when nothing more important is ready (repository.md, "Second tier") |
+| merging the skill's own pull requests | always, unless the user's standing word is in memory: "merge" lets this run merge its own pull requests once the host shows them green, reviewed where a review is required, and unquestioned; "always merge" keeps that for later runs (pull-request.md, "Merging on the user's word") |
 | commits on the pull request's branch that no run of this skill made | a follow-up found them: the commits and the files they change; named, they are checked out and the project's checks run on them (pull-request.md, "An open pull request") |
 | more reports, more verifications, a longer wait | never printed; taken when the user says so |
 
@@ -127,8 +131,15 @@ the exception: point 4 already offers it in the message itself.
   take the most useful of them by the judgment of enji-guard.md, "The launch list".
 - **No**: the run ends, and nothing was written. An answer you cannot read as one of these
   is not a yes: say what you understood and ask once more.
-- **A yes that asks for what a limit forbids** — "and merge it", "push straight to main" —
-  is a yes to the rest. Say in the report that this part is the user's to do.
+- **A word about merging** is read as pull-request.md, "Merging on the user's word", says.
+  "Yes, and merge": this run may merge its own pull requests. "Always merge": so may later
+  runs, and memory records the words. "No merge": not in this run, and a standing word
+  stays. "Never merge": the standing word is cleared. A plain yes merges nothing, unless
+  the message itself said that a standing word is in force. Words that do not clearly ask
+  for a merge leave it off, and the report says how they were read.
+- **A yes that asks for what a limit forbids** — "push straight to main", "force-push it",
+  "merge it whatever CI says" — is a yes to the rest. Say in the report that this part is
+  the user's to do.
 - If more than an hour passes between the message and the answer, call `list_audits` again
   before starting anything. A launch whose cost has risen, or that cannot be started any
   more, is not made; the report says so.
@@ -144,6 +155,7 @@ the same branch, the checks, a plain push, an updated description; and the same 
 user can accept, change or refuse each entry. Commits on the branch that no run of this skill
 made are shown in this message itself, with the files they change, and not folded: a yes that
 does not name them leaves them unchecked out, and the run then gives only its draft replies.
+The clause about merging and the offer of it are the same as in any confirmation.
 
 ### An example
 
@@ -170,9 +182,10 @@ numbers are left out here on purpose.
 >
 > After your yes I start these audits and, as each report is ready, check its findings
 > against the code, fix a small batch that is easy to undo, push a branch and open one pull
-> request against `main`. I merge nothing; what needs your decision comes back as a list.
+> request against `main`. I merge nothing unless you say "merge"; what needs your decision
+> comes back as a list.
 >
-> 1 more setting, 1 decision waiting and 1 other offer: say "details".
+> 1 more setting, 1 decision waiting and 2 other offers: say "details".
 >
 > **Yes, a changed list, or no?**
 
@@ -184,6 +197,8 @@ Asked for details, the same run answers:
 >
 > **Only if you name it.** A decision is waiting: the sign-in lock by e-mail; I recommend
 > the first option. Low-risk cleanups, taken only when nothing more important is ready.
+> Merging: say "merge" and I merge my own pull requests of this run once their checks are
+> green and nobody has asked for anything; "always merge" keeps that for later runs.
 >
 > **Not in this run.** Not needed: Frontend/server communication and Frontend design system
 > (no browser code in this repository). Could not place: AI context routing, which has no
@@ -197,8 +212,9 @@ The last message of every run, and the whole result of a `dry` run. It stands on
 user who reads nothing else knows what happened and what is theirs to do.
 
 Open with the outcome in at most six lines: each pull request with its link, draft or
-ready, and its first CI result, or "nothing to ship" with the reason; how many decisions
-wait; what could not be verified or read; audits still running. Below that, in full:
+ready, its first CI result, and merged or not when the user allowed merging, or "nothing to
+ship" with the reason; how many decisions wait; what could not be verified or read; audits
+still running. Below that, in full:
 
 1. the header: the reviewed commit and the base branch; what became of each confirmed
    launch — when it was started, when its report arrived and when work on it began, or
@@ -217,8 +233,10 @@ wait; what could not be verified or read; audits still running. Below that, in f
    `ready` fixes that found no room, a topic beyond the count first; where a place was
    held for this run's reports, which topic took it; pull requests of earlier runs that
    are still open, in a line each; a draft that was marked ready, with the check and the
-   CI job that proved it; whatever pull-request.md, "Before the push", settled without
-   asking; then
+   CI job that proved it; where the user allowed merging, a line for every pull request
+   the merge pass looked at, merged or held back and by what (pull-request.md, "Merging on
+   the user's word"); whatever pull-request.md, "Before the push", settled without asking;
+   then
    hygiene rated Critical or High: what refuted the harm of each, and which small fixes are
    on offer;
 4. **Needs your decision** — every `needs-human` record without a `fix`, from this run and

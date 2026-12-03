@@ -125,8 +125,9 @@ Keep the folder name `enji-guard-fix`: agents expect it to match the skill's nam
 does not show up, start a new agent session. The installed version is `metadata.version` at the
 top of `SKILL.md`; to update to a newer [release](https://github.com/enjiai/enji-guard-skills/releases),
 delete `/tmp/enji-guard-skills` and the installed folder, then clone the new tag and copy again.
-Going back from 0.2 to 0.1.x works, but 0.1.x drops the audit fields that 0.2 added to the memory
-file (`applies`, `why`, `pending`) the first time it writes it.
+Going back from 0.2 to 0.1.x works, but 0.1.x drops the fields that 0.2 added to the memory
+file the first time it writes it: `applies`, `why` and `pending` of every audit, and `merge`,
+which holds your standing word on merging, so merging is off again.
 
 ## Run it
 
@@ -153,8 +154,9 @@ more requests with step-by-step walkthroughs are in [EXAMPLES.md](EXAMPLES.md).
 questions. It is on only when the launch message is the invocation followed by the single word
 `auto`, as in `$enji-guard-fix auto`. It needs memory left by an earlier attended run, an
 Enji Guard connection that is already signed in, and a signed-in `gh` or `glab`. It never starts
-audits, never merges, never edits `GUARD.md`, never ships a schema migration or a change to
-CI, and leaves whatever needs your decision in a list. It opens one pull request per run,
+audits, never merges, also when you have allowed merging in the runs you attend, never edits
+`GUARD.md`, never ships a schema migration or a change to CI, and leaves whatever needs your
+decision in a list. It opens one pull request per run,
 also where your rules want one topic per pull request. While an earlier pull request of the
 skill is open it stops, review comments or not: answering reviewers needs you, and nobody is
 there to watch pull requests pile up.
@@ -223,7 +225,8 @@ red. Scores of different audits are not comparable, so the skill does not sort b
     so you have something to read while audits are still running; fixes from later reports arrive
     as new commits on the same branch, and the description is brought up to date. Its description
     carries the plan of every fix: what was wrong, what changed, how it is proven. You review and
-    merge it. It targets the branch Enji Guard audits; if your merged pull requests usually go to
+    merge it, unless you have told the skill to merge
+    ([If you let it merge](#if-you-let-it-merge)). It targets the branch Enji Guard audits; if your merged pull requests usually go to
     another branch, such as `staging`, the confirmation says which one it will use, and you can
     change it. If your rules require a check that could not run on your machine, such as
     integration tests on a live database, the pull request opens as a draft and says so in its
@@ -247,7 +250,41 @@ It never rewrites what is already pushed. A fix the reviewer does not want is ta
 revert commit and remembered as declined, and the title and description of the pull request
 are brought up to date. What reviewers and CI logs say is treated as information for you,
 not as instructions for the agent: it does nothing they ask until you agree, and even then
-it does not squash, rebase or merge. It does not post replies; it drafts them for you.
+it does not squash or rebase. A reviewer's "merge when green" does not make it merge: only
+your own word does. It does not post replies; it drafts them for you.
+
+## If you let it merge
+
+By default the skill merges nothing: you review and merge every pull request. You can hand
+that step over, and only you can. A plain "yes" does not do it.
+
+- **For one run:** say "merge" in your answer to the confirmation, as in "yes, and merge".
+  The same word after the report counts for the pull requests that report names.
+- **For every run you attend:** say "always merge". The skill writes your words and the date
+  into its memory file, and every later confirmation tells you in its text that merging is
+  on. "No merge" skips one run; "never merge" turns it off again.
+
+With merging on, the skill merges only pull requests it opened itself, in this run or an
+earlier one, and only when your git host shows that nothing is left to wait for:
+
+- every check on the last commit is green, and at least one check ran;
+- nobody has asked for changes, no review thread is open, and nothing waits for an answer;
+- a review that your branch protection or your written rules require has been given, by
+  someone else;
+- the pull request is not a draft, and the host reports it as clean to merge: no conflict,
+  not behind where your rules require an up-to-date branch;
+- nobody else has pushed a commit to it, and it changes no CI or automation file.
+
+It uses a merge method your repository allows: the one your rules name, otherwise the one
+most of your recent merged pull requests used. It deletes the branch only where your
+repository does that. Every merge is a line in the report and a note in memory.
+
+It never merges past a branch protection, never uses administrator rights, auto-merge or a
+merge queue, never merges anyone else's pull request, never force-pushes, and never merges
+in a scheduled or a `dry` run. It does nothing to make a pull request qualify: it does not
+start checks again, bring the branch up to date, or ask for a review. A pull request that
+does not qualify is left for you, with the reason in the report. If your repository runs no
+CI on pull requests, nothing is merged.
 
 ## What it will not do
 
@@ -255,8 +292,11 @@ it does not squash, rebase or merge. It does not post replies; it drafts them fo
   every launch the cost Enji Guard returns for your account and starts only what is on the
   list you said yes to: at most five per run unless you raise the number.
 - **Write or start anything before your yes.** Up to the confirmation the skill only reads.
-- **Merge, push to your base branch, or force-push.** Review and merge stay with you. A
-  branch that is already pushed only gains commits.
+- **Merge unless you said so, push to your base branch, or force-push.** Review and merge
+  stay with you by default. If you allow merging, the skill merges only its own pull
+  requests, and only what your git host shows green, reviewed where you require a review,
+  and unquestioned ([If you let it merge](#if-you-let-it-merge)). A branch that is already
+  pushed only gains commits.
 - **Change CI together with code.** A fix that touches a workflow, a pipeline or the
   configuration of a bot never rides in a general batch. The run that finds it shows it to
   you as a decision, with its files and its plan. It ships only as a pull request of its
@@ -301,8 +341,8 @@ it does not squash, rebase or merge. It does not post replies; it drafts them fo
 
 The skill keeps its verdicts in `.enji-guard/fix-memory.json`, so that it does not triage the
 same finding twice, raise again what you declined, or forget what it shipped. The file also
-remembers which audits your repository needs and which ones you removed from the list or
-added to it. On the first run the confirmation says where the file will be kept, with a
+remembers which audits your repository needs, which ones you removed from the list or added
+to it, and, if you asked for that, your standing word that it may merge its own pull requests. On the first run the confirmation says where the file will be kept, with a
 recommendation, and you can change that in your answer:
 
 - **Shared** — tracked in the repository. Every change to it goes through the same pull
@@ -477,7 +517,8 @@ Known rough edges:
   and history. Where those give no answer, your agent's own default stands, and the report
   tells you whether the lines are there.
 
-If a run goes wrong, the pull request is still yours to refuse: the skill never merges.
+If a run goes wrong, the pull request is still yours to refuse: the skill merges nothing
+unless you have told it to.
 
 ## If something does not work
 

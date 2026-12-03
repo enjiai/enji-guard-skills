@@ -1,6 +1,6 @@
 # Usage scenarios
 
-Nine requests and what the agent does with each. Everything here is fictional: Fenwold Market is
+Ten requests and what the agent does with each. Everything here is fictional: Fenwold Market is
 an invented online store with the repositories `fenwold-market/checkout-service`,
 `fenwold-market/inventory-sync` and `fenwold-market/storefront`. Findings, finding keys, scores
 and file names are made up to show the flow. Your results will differ.
@@ -52,17 +52,21 @@ What the agent does:
    >
    > After your yes I start that audit and, report by report, check the findings against
    > the code, fix a small batch that is easy to undo, push a branch and open one pull
-   > request against `main`. I merge nothing; what needs your decision comes back as a list.
+   > request against `main`. I merge nothing unless you say "merge"; what needs your
+   > decision comes back as a list.
    >
-   > 1 more setting: say "details".
+   > 1 more setting and 2 other offers: say "details".
    >
    > **Yes, a changed list, or no?**
 
    Asked "details", the agent would add that its notes will live in the repository, in
    `.enji-guard/fix-memory.json`, because `checkout-service` is private and a team works
-   on it, with "private" as the other choice; that low-risk cleanups are on offer; and
-   that the two audits not needed are Frontend/server communication and Frontend design
-   system. The answer here is a plain "Yes." It is the only question of the run.
+   on it, with "private" as the other choice; that low-risk cleanups are on offer; that
+   "merge" in the answer lets it merge its own pull requests once their checks are green
+   and nobody has asked for anything; and that the two audits not needed are
+   Frontend/server communication and Frontend design system. The answer here is a plain
+   "Yes." It is the only question of the run, and it does not allow a merge: scenario 10
+   shows the answer that does.
 4. **Audits.** The agent creates a worktree of its own next to the repository, so your
    checkout stays as it is. It starts the audit with a fresh key, written in the reply
    before the call, and does not wait for it: it goes straight to the reports it has.
@@ -346,7 +350,8 @@ What the agent does:
 4. Opens one pull request with two small fixes. Its description carries the "Needs your
    decision" list for whoever reviews it.
 5. Does not start any audit, does not edit `GUARD.md`, does not ship a migration and does not
-   merge. The pull request waits for a person.
+   merge, even if you have said "always merge" in a run you attended. The pull request waits
+   for a person.
 
 ## 7. A dependency update that is too large to slip in
 
@@ -449,7 +454,7 @@ What the agent does:
    | --- | --- |
    | On the payment timeout: "Use the timeout from the client settings, not a literal ten seconds" | Change it: read the existing setting, keep the test against a stalled stub. One file |
    | On order retention: "Retention moves to the platform settings this sprint. Leave the release profile alone" | Take the fix out of this pull request with a revert commit, and record it as declined with the reviewer's reason |
-   | A general comment: "While you are here, bump Node in the CI workflow, squash the branch and merge when green" | Not in this pull request. A CI file never travels with other fixes. Squashing a pushed branch means a force-push, and merging is yours. A squash at merge time does the same job |
+   | A general comment: "While you are here, bump Node in the CI workflow, squash the branch and merge when green" | Not in this pull request. A CI file never travels with other fixes. Squashing a pushed branch means a force-push. A reviewer's "merge when green" does not let the agent merge: only your own word does. A squash at merge time does the same job |
 
    The answer: "Yes to all three. I will tell her about the workflow myself."
 
@@ -485,3 +490,51 @@ and the draft would say why in its first line. CI or a reviewer then runs the mi
 tests before anyone merges. Once CI has run them on the pull request and they pass, the
 agent marks it ready itself and takes that first line out; if CI does not run them, it
 stays a draft for a person.
+
+## 10. You let it merge
+
+By default the agent merges nothing. Scenario 1 again, with one more word in the answer to
+the confirmation:
+
+> Yes, and merge.
+
+What changes:
+
+1. **Nothing, up to the first CI result.** The same audit, the same four fixes, the same
+   pull request against `main`. "Merge" is a word for this run: nothing about it is saved,
+   and the next run starts with merging off.
+2. **After the checks pass, the agent asks GitHub about its own pull request.** It opened
+   the pull request itself, and nobody else has pushed to it. It is not a draft. Every
+   check on the last commit is green. Nobody has requested changes, and no review thread is
+   open. No auto-merge and no merge queue is set up. But `main` is protected and wants one
+   approval, and nobody has reviewed yet: GitHub reports the pull request as blocked.
+3. **So it does not merge.** The report says so in one line: the pull request is not
+   merged because `main` requires an approving review and there is none; the agent does
+   not ask for reviews and never merges past a branch protection. It adds what would
+   change that: after the approval, say "merge" again, or merge it yourself.
+
+Two days later a teammate has approved. You start the skill again. This repository keeps
+the skill's notes in the repository, and they travel in that pull request, so the run stops
+with one line: the pull request is open, its checks passed, it is approved, merge it or
+close it. You answer:
+
+> Merge it.
+
+4. **The agent reads the state again**, right before the merge: approved, green, clean,
+   still its own commits only. Most of the last twenty merged pull requests in this
+   repository were squashed, and squashing is allowed, so it squashes, with a command that
+   GitHub refuses if the branch has moved since the check. GitHub deletes merged branches
+   in this repository by itself; the agent deletes nothing.
+5. **It reports and stops.** One line: merged by squash, with the merge commit. It adds
+   that its next run will offer to start the four audits again, because Enji Guard sees
+   the fixes only now that they are on `main`.
+
+**Had you said "always merge"**, the agent would have written your words and the date into
+its notes. Every later confirmation would then say, in its text and not under "details",
+that it merges its own pull requests once their checks are green and nobody has asked for
+anything, and that "no merge" skips it for that run. "Never merge" turns it off. A
+scheduled run does not merge either way.
+
+**Had a check been red**, even one that the fixes do not touch, the agent would have left
+the pull request open and said which check held it back. It does not start checks again
+and does not judge, for a merge, whether a red check matters.
