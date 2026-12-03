@@ -240,7 +240,8 @@ next run. `auto` stays at one pull request per run and stops while any is open, 
   open: with one of an earlier run still open, two. Topics get them in the order the rounds
   prove their fixes; within a round, the topic of the most important `ready` finding first.
   A topic beyond the count stays `ready`, goes first next run, and is named first in the
-  report.
+  report. Without push access the run keeps to one batch: a branch kept local is settled one
+  at a time (memory.md, "A branch kept local").
 - **Each batch has a branch and a pull request of its own.** The branch is cut like the
   first, from the reviewed commit or from the tip of another target, and is named after the
   run: `enji-guard-fix/<run ID>` for the first batch, the same with `-2` and `-3` for the
@@ -249,10 +250,11 @@ next run. `auto` stays at one pull request per run and stops while any is open, 
   (`gh pr diff <URL> --name-only`): the one merged second would conflict, and the skill does
   not rebase. Such a fix stays `ready` until the other pull request is merged or closed.
 - **One worktree, one branch at a time.** The work is sequential, so the run's worktree
-  serves every batch: `git checkout -b <branch> <reviewed commit>` starts one, and
-  `git checkout <branch>` returns to an earlier one, never with uncommitted changes. The
-  repository's checks run on each branch with that branch's commits before it is pushed. A
-  check that one batch made red takes the fix out of that batch and holds no other back.
+  serves every batch: `git checkout -b <branch> <the commit the first was cut from>` starts
+  one, and `git checkout <branch>` returns to an earlier one, never with uncommitted
+  changes. The repository's checks run on each branch with that branch's commits before it
+  is pushed. A check that one batch made red takes the fix out of that batch and holds no
+  other back.
 - **Each pull request is opened and described as if it were the only one** ("Opening it" and
   "The description"): its own title, its own entries, draft or ready by its own fixes, and
   its own first line while the run can still add to that topic ("A pull request that gains
@@ -320,8 +322,8 @@ After the last push of the run, wait one time for the first complete round of th
 that the last push to each of the run's pull requests started: twenty minutes at most, or
 the time the user names. Earlier pushes to the same pull request are not waited for; their
 checks are only read before the next push. `gh pr checks <URL> --watch --interval 30` does
-the waiting; when your tool calls end sooner than that, repeat it until the time is up. The run's worktree stays until the wait is over,
-because a fix needs it.
+the waiting; when your tool calls end sooner than that, repeat it until the time is up. The
+run's worktree stays until the wait is over, because a fix needs it.
 
 | What happened | What to do |
 | --- | --- |
@@ -349,16 +351,16 @@ A bot's message is an item only when it reports a failure caused by the batch.
 batch. Stop with one line that gives the state and what the user can do, such as "open,
 checks passed, waiting for review: merge it or close it". Merging and closing are the
 user's. Where the repository wants one topic per pull request and fewer than three pull
-requests of this skill are open, the run does not stop: it goes on beside them ("One topic
-per pull request").
+requests of this skill are open, the run does not stop: it goes on beside them, within what
+"One topic per pull request" allows.
 
 **Something to answer** — a reviewer asked for a change or asked a question, or a check
 fails because of the batch. With several open pull requests the follow-up takes every one
-that has something to answer, each on its own branch, one after another. `auto` stops with one line that says so. `dry` lists the items
-and goes on with its triage. In the default mode the run becomes a follow-up: no triage, no
-new batch, no audits, and one confirmation, which carries the proposals (messages.md, "The
-same message in a follow-up"). It still reads the repository's rules and checks push access
-(steps 0.5 and 0.6).
+that has something to answer, each on its own branch, one after another. `auto` stops with
+one line that says so. `dry` lists the items and goes on with its triage. In the default
+mode the run becomes a follow-up: no triage, no new batch, no audits, and one confirmation,
+which carries the proposals (messages.md, "The same message in a follow-up"). It still reads
+the repository's rules and checks push access (steps 0.5 and 0.6).
 
 1. **Sort the items.** Each request and each failed check is one item, even when one comment
    holds two. It is about one of the batch's fixes — which one, by file and by commit — or

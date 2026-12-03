@@ -454,9 +454,9 @@ change turns stale, then one commit whose message names the finding key; add the
 to the record's `files`. Run the repository's own checks (repository.md, "Which checks to run").
 
 If a finding turns out larger than planned, or a check that passes on the reviewed commit fails
-because of its fix, take it out of the batch and give it the outcome it now deserves under step
-6; do not grow the batch, and rebuild only what is not pushed yet. If the batch empties before
-any push, delete the branch and continue at step 10.
+because of its fix, take it out of the batch and give it the outcome it now deserves under step 6;
+do not grow the batch, and rebuild only what is not pushed yet. If a batch empties before any
+push, delete its branch; with no batch left, continue at step 10.
 
 Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would
 have been asked. Shared memory goes on the branch as the last commit of every push, on the first

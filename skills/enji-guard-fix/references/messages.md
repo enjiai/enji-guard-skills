@@ -133,15 +133,15 @@ the exception: point 4 already offers it in the message itself.
 
 ### The same message in a follow-up
 
-When step 0 turned the run into a follow-up on an open pull request (pull-request.md, "An
-open pull request"), there is no audit plan. The confirmation is then: one line with the pull
-request, its state and its checks; one entry per review comment or failed check, with who
-asked, what is asked in a sentence of your own, and your proposal; the paragraph of what a
-yes sets off — new commits on the same branch, the checks, a plain push, an updated
-description; and the same last line. The user can accept, change or refuse each entry.
-Commits on the branch that no run of this skill made are shown in this message itself, with
-the files they change, and not folded: a yes that does not name them leaves them unchecked
-out, and the run then gives only its draft replies.
+When step 0 turned the run into a follow-up on an open pull request (pull-request.md, "An open
+pull request"), there is no audit plan. The confirmation is then: one line with the pull
+request, its state and its checks, or one such line for each when several have something to
+answer; one entry per review comment or failed check, with who asked, what is asked in a
+sentence of your own, and your proposal; the paragraph of what a yes sets off — new commits on
+the same branch, the checks, a plain push, an updated description; and the same last line. The
+user can accept, change or refuse each entry. Commits on the branch that no run of this skill
+made are shown in this message itself, with the files they change, and not folded: a yes that
+does not name them leaves them unchecked out, and the run then gives only its draft replies.
 
 ### An example
 
