@@ -150,16 +150,15 @@ the triage again and keeps
 it. An example of that message and
 more requests with step-by-step walkthroughs are in [EXAMPLES.md](EXAMPLES.md).
 
-**Scheduled runs.** A third mode, `auto`, runs without a person: no confirmation and no
-questions. It is on only when the launch message is the invocation followed by the single word
-`auto`, as in `$enji-guard-fix auto`. It needs memory left by an earlier attended run, an
-Enji Guard connection that is already signed in, and a signed-in `gh` or `glab`. It never starts
-audits, never merges, also when you have allowed merging in the runs you attend, never edits
-`GUARD.md`, never ships a schema migration or a change to CI, and leaves whatever needs your
-decision in a list. It opens one pull request per run,
-also where your rules want one topic per pull request. While an earlier pull request of the
-skill is open it stops, review comments or not: answering reviewers needs you, and nobody is
-there to watch pull requests pile up.
+**Scheduled runs.** A third mode, `auto`, runs without a person: no confirmation and no questions.
+It is on only when the launch message is the invocation followed by the single word `auto`, as in
+`$enji-guard-fix auto`. It needs memory left by an earlier attended run, an Enji Guard connection
+that is already signed in, and a signed-in `gh` or `glab`. It never starts audits, never merges,
+also when you have allowed merging in the runs you attend, never edits `GUARD.md`, never ships a
+schema migration or a change to CI, and leaves whatever needs your decision in a list. It opens one
+pull request per run, also where your rules want one topic per pull request. While an earlier pull
+request of the skill is open it stops, review comments or not: answering reviewers needs you, and
+nobody is there to watch pull requests pile up.
 
 ## What happens in a run
 
@@ -220,18 +219,18 @@ red. Scores of different audits are not comparable, so the skill does not sort b
    own. Your own checks are run the way your repository runs them. A fix that turns one of
    them red leaves the batch: no branch that the batch made red is pushed.
 10. **Pull request.** One, by your repository's conventions and in the language of its history,
-    opened with your credentials; up to three, one per topic and each on its own branch, where
-    your rules want one topic per pull request. It is opened with the first fixes that are ready,
-    so you have something to read while audits are still running; fixes from later reports arrive
-    as new commits on the same branch, and the description is brought up to date. Its description
-    carries the plan of every fix: what was wrong, what changed, how it is proven. You review and
-    merge it, unless you have told the skill to merge
-    ([If you let it merge](#if-you-let-it-merge)). It targets the branch Enji Guard audits; if your merged pull requests usually go to
-    another branch, such as `staging`, the confirmation says which one it will use, and you can
-    change it. If your rules require a check that could not run on your machine, such as
-    integration tests on a live database, the pull request opens as a draft and says so in its
-    first line. Once the pull request's own CI has run that check and it passed, the skill marks
-    the pull request ready itself.
+    opened with your credentials; up to three, one per topic and each on its own branch, where your
+    rules want one topic per pull request. It is opened with the first fixes that are ready, so you
+    have something to read while audits are still running; fixes from later reports arrive as new
+    commits on the same branch, and the description is brought up to date. Its description carries
+    the plan of every fix: what was wrong, what changed, how it is proven. You review and merge it,
+    unless you have told the skill to merge ([If you let it merge](#if-you-let-it-merge)). It
+    targets the branch Enji Guard audits; if your merged pull requests usually go to another branch,
+    such as `staging`, the confirmation says which one it will use, and you can change it. If your
+    rules require a check that could not run on your machine, such as integration tests on a live
+    database, the pull request opens as a draft and says so in its first line. Once the pull
+    request's own CI has run that check and it passed, the skill marks the pull request ready
+    itself.
 11. **First CI result.** After its last push the skill waits once, up to twenty minutes, for the
     checks of every pull request it opened or pushed to. If one fails because of the batch, it
     tells you what failed and proposes to change the fix or to take it out, and changes nothing
@@ -341,9 +340,10 @@ CI on pull requests, nothing is merged.
 
 The skill keeps its verdicts in `.enji-guard/fix-memory.json`, so that it does not triage the
 same finding twice, raise again what you declined, or forget what it shipped. The file also
-remembers which audits your repository needs, which ones you removed from the list or added
-to it, and, if you asked for that, your standing word that it may merge its own pull requests. On the first run the confirmation says where the file will be kept, with a
-recommendation, and you can change that in your answer:
+remembers which audits your repository needs, which ones you removed from the list or added to
+it, and, if you asked for that, your standing word that it may merge its own pull requests. On
+the first run the confirmation says where the file will be kept, with a recommendation, and you
+can change that in your answer:
 
 - **Shared** — tracked in the repository. Every change to it goes through the same pull
   request as the fixes, so teammates and scheduled runs see the same memory.
@@ -520,16 +520,15 @@ Known rough edges:
   skill does not rebase, and does not merge the target into its branch.
 - Commits carry the name and e-mail of your local git configuration. If that is not your
   account on the git host, the skill tells you before the push and changes nothing.
-- A run opens one pull request, or up to three, one per topic, where your repository's rules
-  want one topic per pull request; further topics wait for later runs. Pull requests of earlier
-  runs that are still open do not count and do not stop a new run, so they pile up if nobody
-  merges or closes them. Two of them may change the same file in different places: before a
-  branch is pushed, git checks that it merges cleanly with each of the others. A fix that
-  would conflict with one of them waits until that one is merged or closed, and a finding
-  that an open pull request already fixes is not fixed again.
-  Two exceptions: a scheduled run stops while any of the skill's pull requests is open, and
-  with shared memory the memory file travels in one pull request, and no new batch is shipped
-  while that one is open.
+- A run opens one pull request, or up to three, one per topic, where your repository's rules want
+  one topic per pull request; further topics wait for later runs. Pull requests of earlier runs that
+  are still open do not count and do not stop a new run, so they pile up if nobody merges or closes
+  them. Two of them may change the same file in different places: before a branch is pushed, git
+  checks that it merges cleanly with each of the others. A fix that would conflict with one of them
+  waits until that one is merged or closed, and a finding that an open pull request already fixes is
+  not fixed again. Two exceptions: a scheduled run stops while any of the skill's pull requests is
+  open, and with shared memory the memory file travels in one pull request, and no new batch is
+  shipped while that one is open.
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules

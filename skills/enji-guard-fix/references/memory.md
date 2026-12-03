@@ -107,8 +107,8 @@ finds the pull request by its branch.
 Do not type the file by hand: with twenty records that goes wrong. Keep the records as data
 during the run and format them with a script that enforces the key order of the tables below,
 fills omitted fields with `null` or `[]`, sorts `files`, and checks the invariants under
-"Statuses" and the form of `repository.merge`. Any language on the machine will do. In Python, reading the whole memory as
-ordinary JSON from standard input:
+"Statuses" and the form of `repository.merge`. Any language on the machine will do. In
+Python, reading the whole memory as ordinary JSON from standard input:
 
 ```python
 import json, sys
