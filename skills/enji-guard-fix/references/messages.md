@@ -74,11 +74,12 @@ question. Nothing is written or started in between: this is the same confirmatio
 ### Settings a yes accepts
 
 Counted in the folded line and shown under "details", except where point 5 says that the
-setting changes the sentence about the outcome.
+setting changes the sentence about the outcome, and where a row says "in the message itself".
 
 | Setting | When it is shown | What the message states |
 | --- | --- | --- |
-| where memory is kept | a first run | the recommended placement and in one clause why (memory.md, "The first-run choice"), and the other one by name |
+| where memory is kept | a first run | the recommended placement and in one clause why (memory.md, "The first-run choice"), and the other one by name; in a public repository it is shown in the message itself, not folded, with the risk of the next row |
+| shared memory in a public repository | memory is shared and the host says the repository is public, or does not say | in the message itself, not folded: the sentence of memory.md, "Shared memory in a public repository", and the way to move memory into this clone |
 | two placements of memory | the base branch holds the tracked file and the clone has a local `.enji-guard/.gitignore` | that both exist and the tracked file is used; the private one by name, and that keeping it needs the tracked file taken out by the user's own pull request (memory.md, "Where memory lives") |
 | the target branch | `repository.target` is `null` and a candidate other than the base was found | the candidate, with the count that makes it one (repository.md, "Where the pull request goes"), and the base as the alternative |
 | the Enji Guard project | the repository is in more than one | the project chosen and why (enji-guard.md, "Find the repository") |

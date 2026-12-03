@@ -70,6 +70,26 @@ Recommend 2 for a public repository, because of the unfixed weaknesses, and for 
 works alone. Recommend 1 for a private repository that several people or a scheduled run will
 use. Take the visibility from the host (`gh repo view --json visibility`); unknown: 2.
 
+### Shared memory in a public repository
+
+Placement 1 is the user's to choose in a public repository too, but never without the risk in
+front of them. Whenever memory is shared, or the answer to a first run may make it so, ask the
+host for the visibility in every run, not only the first. Public: the confirmation states the
+risk in the message itself, not folded under "details" (messages.md, "Settings a yes
+accepts"):
+
+> This repository is public. `.enji-guard/fix-memory.json` lists weaknesses that are not fixed
+> yet, with files and lines: anyone can read them, and git history keeps them after the file
+> is removed.
+
+On a first run the sentence comes with the recommendation of placement 2, so a plain yes keeps
+memory in the clone; placement 1 takes the answer's own words, as any other placement does. In
+a later run the sentence also names the way out: the user's own pull request takes the file
+out of the repository, and the next run keeps memory in the clone ("Where memory lives"). A yes
+goes on with shared memory. `auto` cannot show the sentence: it puts it first in its report and
+goes on, since the attended runs before it showed it. A repository whose visibility the host
+does not give is treated as public here.
+
 ## Format
 
 JSON with one record per line, so that a changed record is a one-line diff and two agents do

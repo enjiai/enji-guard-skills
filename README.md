@@ -351,6 +351,11 @@ can change that in your answer:
   Choose it for a public repository: the file names weaknesses that are not fixed yet. With
   private memory the pull request also says nothing about findings it does not fix.
 
+In a public repository the skill recommends private memory, and a plain yes keeps it so. You can
+still choose shared memory there; then every confirmation says, in plain view, that anyone can
+read the unfixed weaknesses in the file and that git history keeps them. The same warning appears
+if a repository with shared memory becomes public. A scheduled run puts it first in its report.
+
 To start over, delete the file; with shared memory, do that through a pull request. To tell
 Enji Guard itself that something is intended, use
 [`GUARD.md`](https://guard.enji.ai/docs/concepts/guard-md/); the skill offers the wording when

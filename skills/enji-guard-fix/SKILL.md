@@ -186,14 +186,14 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
    otherwise the default branch (`git ls-remote --symref origin HEAD`). The reviewed commit is
    `git rev-parse origin/<base>`, and the run ID is `date -u +%Y-%m-%dT%H%MZ`, a hyphen and the
    first eight characters of that commit: `2026-12-01T0905Z-4f2a9c1e`.
-2. **Memory.** Load it (memory.md, "Where memory lives"). Finding none is settled in step 1.3.
+2. **Memory.** Load it (memory.md, "Where memory lives"; public repository: "Shared memory in a
+   public repository"). Finding none is settled in step 1.3.
 3. **Enji Guard.** Check that the tools answer and find the repository (enji-guard.md, "Find
    the repository"). No tools, sign-in required, repository missing: stop.
 4. **Lock.** Ask the host for the state of every branch and pull request of an earlier run
    (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: the run
    becomes a follow-up, and its confirmation carries the proposals; `auto` only names it in the
-   report. Open with nothing to answer: go on beside it. In every mode a run stops with one line
-   when that pull request carries its shared memory.
+   report. Open with nothing to answer: go on beside it. Any mode stops with one line when it carries shared memory.
    Merged: go on. Closed unmerged: the user's "no". A branch with no pull request: the
    confirmation settles it (memory.md, "A branch kept local").
 5. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
