@@ -212,7 +212,11 @@ Three rules hold in every written file, so check them before saving:
   replacing them: a person's decision must stay distinguishable from the skill's own
   judgment;
 - except for `fixed`, a verdict is trusted only while the record's `files` are unchanged since
-  `reviewed`. A recorded commit that this clone does not have counts as changed.
+  `reviewed`. A recorded commit that this clone does not have counts as changed. Changed files
+  alone start no verification: the record is verified again when a report read in a later run
+  carries the finding (SKILL.md, step 4) or the user's answer calls for it. Until then a
+  `needs-human` record stays on the decision list, and its entry says that its files have
+  changed since it was verified.
 
 ## Finding keys
 

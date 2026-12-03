@@ -308,12 +308,13 @@ duplicates between audits into one record before ranking, under the highest of t
 
 ## Step 5. Verify against the code
 
-Candidates of the first round: the `ready` records of earlier runs that no kept branch holds and
-the `unchecked` records never verified. Of a later round: the findings of its report that step 4
-let through. Fetch a report again when you need its details. Take them one at a time through
-steps 5 and 6: `ready` records first, verified again only if their `files` changed or step 0
-sent them back; then the rest by the level each would have if true — A, B, C, D, then Critical
-and High of level E — and within a level by Enji Guard's severity.
+Candidates of the first round: the `ready` records of earlier runs that no kept branch holds and the
+`unchecked` records never verified. Of a later round: the findings of its report that step 4 let
+through. A record that waits for a decision is verified again only when a new report carries it or
+the user answers it, never because its `files` changed alone. Fetch a report again when you need its
+details. Take them one at a time through steps 5 and 6: `ready` records first, verified again only
+if their `files` changed or step 0 sent them back; then the rest by the level each would have if
+true — A, B, C, D, then Critical and High of level E — and within a level by Enji Guard's severity.
 
 **Verification is an attempt to refute the finding, not to confirm it.** Call it proven only
 when there is proof and every refutation attempt has failed. Proof is one of three:

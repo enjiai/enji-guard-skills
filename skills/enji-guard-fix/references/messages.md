@@ -217,11 +217,13 @@ wait; what could not be verified or read; audits still running. Below that, in f
    on offer;
 4. **Needs your decision** — every `needs-human` record without a `fix`, from this run and
    from memory, and every other choice the run could not make alone; five at most, by level
-   and then by severity, each with what is wrong in plain words, who feels it, what proves
-   it, the options and your recommendation; say how many more are waiting. Findings that hang
-   on the same open fact about the project are one entry: the question, how many findings
-   wait on it, and what each answer leads to. The user answers in this conversation or in
-   the confirmation of the next run;
+   and then by severity, each with what is wrong in plain words, who feels it, what proves it,
+   the options and your recommendation; say how many more are waiting. An entry whose `files`
+   have changed since it was verified says so in a clause: it is not verified again on that
+   account, only when a new report carries it or the user answers it (SKILL.md, step 5).
+   Findings that hang on the same open fact about the project are one entry: the question, how
+   many findings wait on it, and what each answer leads to. The user answers in this
+   conversation or in the confirmation of the next run;
 5. **Could not verify** — from this run and from memory (`unchecked` with `reviewed` set):
    what is missing and what would settle it;
 6. the reports not read this run, each with its `survey` in words, and the Critical and High
