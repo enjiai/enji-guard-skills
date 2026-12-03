@@ -354,7 +354,7 @@ This is an early release. Version 0.1 was tried, before publication, in a handfu
 real repositories with real Enji Guard reports, and that is all the evidence there is.
 Version 0.2 changes how a run talks to you — one confirmation in place of two approval
 stops, and audits chosen and started by the skill — and that form has been run in full
-once.
+twice, on one repository.
 
 What the runs of version 0.1 exercised, with its two approval stops:
 
@@ -377,11 +377,21 @@ What version 0.2 added, and how far it was tried:
   launches while four audits were still running. The five audits took from 12 to 25 minutes
   each. The first CI result was red, for a test the fix does not touch.
 - **That run opened only two of the five reports it had started.** The second report used up
-  the verifications, and the other three were only surveyed. The rule that now gives every
-  report a share was written after that run and has not been run.
-- **No later report has added a commit to an open pull request yet.** In that run the fixes
-  proven later belonged to another topic, and the repository wants one topic per pull
-  request, so they wait for the next run.
+  the verifications, and the other three were only surveyed. The rule that gives every
+  report a share was written after it. A second run, with no new launches, then read four
+  waiting reports in full under that rule: two, two, one and three verifications, eight of
+  the fifteen.
+- **No later report has added a commit to an open pull request yet.** In the first run the
+  fixes proven later belonged to another topic, and the repository wants one topic per pull
+  request. In the second the skill's pull requests had reached their limit of three before
+  the reports were read. Both times those fixes wait for the next run.
+- **Several topics were tried once.** The repository wants one topic per pull request, and a
+  pull request of the run before was still open with nothing to answer. The second run went
+  on beside it and opened two more, one per topic, each from its own branch. All three
+  change the same source file in different places and merge in any order. Both opened as
+  drafts, because their integration tests need a database the machine did not have. CI then
+  ran those tests and they passed in both. One first result was green; the other was red for
+  a browser scenario that neither fix touches.
 - **The numbers are first values, not measured ones:** a third of the files and 30 days for
   a stale report, five launches per run, 20 minutes of waiting per audit, fifteen
   verifications per run.
@@ -392,16 +402,20 @@ What version 0.2 added, and how far it was tried:
 
 What no run has exercised yet. The rules are written, and they are untested:
 
-- **Everything after the pull request is open, except its first CI result**, met once green
-  and once red for a reason outside the batch. Following
-  up on review comments, taking a fix out with a revert, a check that fails because of the
-  batch, a draft for fixes that could not be proven locally: these rules were written
-  after the one real pull request and have only been read, not run.
-- **The next run after a merge, a squash merge or a closed pull request.**
+- **Everything after the pull request is open, except its first CI result**, met twice green
+  and twice red for a reason outside the batch, and a draft for fixes that could not be
+  proven locally, opened twice and not yet marked ready. Following up on review comments,
+  taking a fix out with a revert and a check that fails because of the batch: these rules
+  have only been read, not run.
+- **The next run after a squash merge or a closed pull request.** A plain merge was met
+  twice.
 - **A fix that changes a CI file**, with its separate pull request and consent.
+- **Several topics beyond what the second run met:** a third pull request in one run, and a
+  fix held back because its branch would not merge cleanly with another open pull request.
 - **Protected branches, pull request templates and branch naming rules.** The trial
   repository had none of them.
-- **Shared memory**, the file committed to the repository. Only private memory was used.
+- **Shared memory**, the file committed to the repository. Only private memory was used, so
+  the rule that the first of several branches alone carries the memory file is untested too.
 - **The edge cases that version 0.1.1 hardened, as they sit in the new flow:** a report that
   names another audited branch than expected, a clone that holds a single branch, a tracked
   memory file next to a local `.enji-guard/.gitignore`, commits by someone else on the pull
