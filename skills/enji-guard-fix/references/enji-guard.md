@@ -389,7 +389,9 @@ verifies anything, set its share: the verifications left, divided by the reports
 come — this one, the others that are readable and unread, and those of runs still going —
 rounded up.
 
-- Inside the share the order is that of step 5.
+- Inside the share the order is that of step 5. One finding taken through step 5 is one
+  verification: a new one, a record verified again, or duplicates from several reports
+  merged into one. What step 4 drops costs none.
 - The round's Critical and High findings are verified beyond the share too, while any
   verification is left: they are never left unverified for the sake of a later report.
 - What the round did not reach gets `unchecked` records. When the round of the last report is

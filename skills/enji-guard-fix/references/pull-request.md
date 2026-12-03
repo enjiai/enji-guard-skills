@@ -228,20 +228,23 @@ for the edit that removes the first line at the end of the run.
 ## One topic per pull request
 
 Some repositories say in their rules — `AGENTS.md`, `CONTRIBUTING.md`, the pull request
-template — that a pull request holds one topic. There, and only there, a run ships up to
-three batches in place of one, and up to three pull requests of this skill may be open at
-once. Everywhere else a run opens one pull request, and one that is still open stops the
-next run. `auto` stays at one pull request per run and stops while any is open, as before.
+template — that a pull request holds one topic: one task, one change or one concern, in
+whatever words. A wish for small pull requests alone is not that rule. There, and only
+there, a run ships up to three batches in place of one, and up to three pull requests of
+this skill may be open at once. Everywhere else a run opens one pull request, and one that
+is still open stops the next run. `auto` stays at one pull request per run and stops while
+any is open, as before.
 
 - **A topic** is what the repository's rules call one. Where they do not say, fixes share a
   topic when they answer the same defect in the same area: one mechanism in several places,
   or a fix with the test and the documentation that belong to it. In doubt, two topics.
 - **How many.** Three per run, and never more than leave three pull requests of this skill
   open: with one of an earlier run still open, two. Topics get them in the order the rounds
-  prove their fixes; within a round, the topic of the most important `ready` finding first.
-  A topic beyond the count stays `ready`, goes first next run, and is named first in the
-  report. Without push access the run keeps to one batch: a branch kept local is settled one
-  at a time (memory.md, "A branch kept local").
+  prove their fixes; within a round, the topic of the most important `ready` finding first
+  and, at equal importance, the one that is cheaper to prove. A topic beyond the count stays
+  `ready`, goes first next run, and is named first in the report. Without push access the
+  run keeps to one batch: a branch kept local is settled one at a time (memory.md, "A branch
+  kept local").
 - **Each batch has a branch and a pull request of its own.** The branch is cut like the
   first, from the reviewed commit or from the tip of another target, and is named after the
   run: `enji-guard-fix/<run ID>` for the first batch, the same with `-2` and `-3` for the
