@@ -210,7 +210,10 @@ red. Scores of different audits are not comparable, so the skill does not sort b
 8. **Select.** From what is proven it picks a batch that is small and reversible: one notable fix
    or up to five small ones. The first report that yields a fix sets the kind of batch; fixes from
    later reports join while they still fit. Where your repository's rules want one topic per pull
-   request, each topic is a batch of its own, and a run ships up to three.
+   request, each topic is a batch of its own, and a run ships up to three. One of the three is kept
+   for a finding rated Critical or High from the reports of this run, so that fixes left ready by
+   earlier runs do not take every place before a report is read; if the reports bring none, the
+   place goes to the fixes that waited.
 9. **Implement.** A failing test first, then the fix, on a new branch in a worktree of its
    own. Your own checks are run the way your repository runs them. A fix that turns one of
    them red leaves the batch: no branch that the batch made red is pushed.

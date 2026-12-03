@@ -287,6 +287,16 @@ Everywhere else, and always in `auto`, a run opens one pull request.
   that is cheaper to prove. A topic beyond the count stays `ready`, goes first next run, and
   is named first in the report. Without push access the run keeps to one batch: a branch
   kept local is settled one at a time (memory.md, "A branch kept local").
+- **One place is held for what this run's reports find.** The first round works from
+  memory, and left alone it would hand out all three places before a report is read. So
+  while this run still has a report to read — one that is readable and unread, or one of an
+  audit still running that the run waits for — its last free place is given only to a topic
+  whose fix answers a finding rated Critical or High that a report read in this run
+  carries. A topic without such a finding waits as `ready`, even though it was proven
+  first. The hold ends when a topic with such a finding has a place, whichever of the
+  three, or when no report is left to read or no verification is left to spend on one. The
+  place then goes to the topics that waited, in the order above. Where a run has one place
+  only — no rule about topics, no push access, `auto` — nothing is held.
 - **Each batch has a branch and a pull request of its own.** The branch is cut like the
   first, from the reviewed commit or from the tip of another target, and is named after the
   run: `enji-guard-fix/<run ID>` for the first batch, the same with `-2` and `-3` for the

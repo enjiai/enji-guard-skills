@@ -143,8 +143,10 @@ the first report that is ready.
 travel together. The confirmation says "up to three pull requests, one per topic" where it
 would say "one pull request". The agent ships the first three topics it proves, each on a
 branch and in a pull request of its own: `enji-guard-fix/2026-12-01T0905Z-4f2a9c1e`, then
-the same name with `-2` and `-3`. The fourth fix stays ready, is named first in the report
-and goes first in the next run. After its last push the agent waits once for the checks of
+the same name with `-2` and `-3`. One of the three places is kept for a finding rated
+Critical or High from the reports of this run; the double charge is such a finding and has
+a place, so nothing is held back here. The fourth fix stays ready, is named first in the
+report and goes first in the next run. After its last push the agent waits once for the checks of
 all three. A later run does not count the ones still open: it leaves them alone and opens up
 to three of its own beside them. This repository keeps the skill's notes in the repository,
 though, so the next batch waits until the pull request that carries the notes is merged or

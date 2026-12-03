@@ -212,9 +212,10 @@ wait; what could not be verified or read; audits still running. Below that, in f
 3. the batch — each batch, when the run shipped several, under its pull request — with the
    plan for each finding, the scenarios that failed before and pass now, the checks that ran
    with their results and what could not run, or "nothing to ship" with the reason; the
-   `ready` fixes that found no room, a topic beyond the count first; pull requests of
-   earlier runs that are still open, in a line each; whatever pull-request.md, "Before the
-   push", settled without asking; then
+   `ready` fixes that found no room, a topic beyond the count first; where a place was
+   held for this run's reports, which topic took it; pull requests of earlier runs that
+   are still open, in a line each; whatever pull-request.md, "Before the push", settled
+   without asking; then
    hygiene rated Critical or High: what refuted the harm of each, and which small fixes are
    on offer;
 4. **Needs your decision** — every `needs-human` record without a `fix`, from this run and
