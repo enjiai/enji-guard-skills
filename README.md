@@ -125,6 +125,8 @@ Keep the folder name `enji-guard-fix`: agents expect it to match the skill's nam
 does not show up, start a new agent session. The installed version is `metadata.version` at the
 top of `SKILL.md`; to update to a newer [release](https://github.com/enjiai/enji-guard-skills/releases),
 delete `/tmp/enji-guard-skills` and the installed folder, then clone the new tag and copy again.
+Going back from 0.2 to 0.1.x works, but 0.1.x drops the audit fields that 0.2 added to the memory
+file (`applies`, `why`, `pending`) the first time it writes it.
 
 ## Run it
 

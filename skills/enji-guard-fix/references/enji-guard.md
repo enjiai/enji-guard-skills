@@ -297,7 +297,7 @@ credits.
    | `billing.mode` | The cost shown |
    | --- | --- |
    | `credits` | `credit_cost` credits on this account — the number as returned |
-   | `demo` | no credits for this launch: Enji Guard lists it as a demo run |
+   | `demo` | no credits for this launch: it is the first run of this audit, which Enji Guard lists as a demo run |
    | `included` | no per-run price on this account |
    | `unavailable` | it cannot be started now; `reason` says why — not on the launch list |
 
