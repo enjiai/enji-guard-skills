@@ -157,8 +157,7 @@ One question decides the level: **who feels this, and when?**
   not one: the finding to act on there is the leak.
 - **C. Growing load on a hot path.** Work grows with data on a path that is used often. Backed
   by a query plan or a measurement, never by reading alone.
-- **D. Safety net.** A hole in a check or a test through which an A or B defect would ship
-  unnoticed.
+- **D. Safety net.** A hole in a check or a test that would let an A or B defect ship unnoticed.
 - **E. Everything else.** Maintainability, unification, dead code, cosmetics, hypothetical
   supply-chain chains. Also what only the people who run or build the project feel — an
   environment that is hard to bring up, a wrong setting that shows late or unclearly —
@@ -205,9 +204,8 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
 
 1. **Catalog.** `list_audits`, every page: the audits that can be started, each with its
    cost for this account. Never hard-code audit types, the catalog changes.
-2. **Latest reports.** For every audit in the catalog, in the run history and in memory, find
-   its latest finished run with a readable report, and any run still going (enji-guard.md,
-   "Which runs to read").
+2. **Latest reports.** For every audit in the catalog, the run history and memory, find the latest
+   finished run with a readable report and any run still going (enji-guard.md, "Which runs to read").
 3. **Survey.** For each latest report that memory has not met, fetch only its first 3,000
    bytes and note the score, the audited branch and commit, and whether a Critical or High
    label shows (enji-guard.md, "The survey"). If the reports were taken from another branch,
@@ -240,9 +238,8 @@ is nothing to start: the yes then comes before any change to the code.
 
 The answer is the last thing the run asks. From here on, every choice that would have been a
 question is made by the rules of this skill or becomes an entry of the decision list, shown in
-the report and, with shared memory, in the pull request. The yes covers the confirmed launches,
-the worktree, memory, and a branch and a pull request against the target for each batch, and
-nothing a fixed limit forbids.
+the report and, with shared memory, in the pull request. The yes covers the confirmed launches, the
+worktree, memory, and a branch and a pull request for each batch: nothing a fixed limit forbids.
 
 ## Step 3. Start the audits and work report by report
 
@@ -379,8 +376,7 @@ The gates do not ban topics. They select what is small and reversible.
 - There is a scenario that fails on the old behaviour and passes on the new. For a gap it is
   the command that showed the gap; for a dependency update, the advisory check before and
   after. If this repository gives no way to write one, the gate fails.
-- Public interfaces do not change, or change additively: callers and clients built against the
-  old version keep working.
+- Public interfaces do not change, or only gain: what was built against the old one keeps working.
 - Rollback is a single revert, and no stored data is rewritten.
 - A schema migration only if it is additive, cheap and timed on a copy with production-like
   volume (repository.md, "Schema migrations").
@@ -428,8 +424,7 @@ over here; one the user named in the confirmation is the whole batch instead. If
 rules want one topic per pull request, a batch is the fixes of one topic, often a single fix, and a
 run ships up to three batches, a branch and a pull request each (pull-request.md, "One topic per
 pull request"). `ready` findings that did not fit stay `ready` and go first next run. A later round
-adds a fix to a batch only while it still fits (pull-request.md, "A pull request that gains
-commits").
+adds a fix only while it still fits (pull-request.md, "A pull request that gains commits").
 
 For each finding in the batch write a plan: what was found (the mechanism, `file:line`, who
 feels it and when); what changes (the exact places and the idea); how it will be proven (the
