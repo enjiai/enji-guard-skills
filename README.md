@@ -3,9 +3,12 @@
 An agent skill that turns Enji Guard audit findings into reviewed fixes in your own repository.
 
 [Enji Guard](https://guard.enji.ai/) audits your repositories and reports what it found. It does
-not change your code. `enji-guard-fix` covers the next step: your coding agent reads the reports
-over MCP, checks the findings against the code, proposes a small batch of fixes and, once you
-approve, opens one pull request under your name.
+not change your code. `enji-guard-fix` covers the next step. Over MCP your coding agent sees
+which audits your repository needs and how fresh their reports are, and asks you once: which
+reports it takes as they are, which audits it starts and what each costs. After that one yes
+it works on its own: it starts the audits, takes each report as soon as it is ready, checks
+the findings against the code and opens one pull request with a small batch of fixes under
+your name.
 
 After the one-time setup in the Enji Guard app you stay in your agent: connect Enji Guard over
 MCP, then say "use enji-guard-fix and fix the most important findings".
@@ -23,8 +26,9 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
 
 1. **An Enji Guard account and a project with your repository connected.** See
    [Create your first project](https://guard.enji.ai/docs/getting-started/create-first-project/).
-2. **At least one finished audit.** Without reports there is nothing to fix. The skill can
-   start audits for you, but only after showing the price and getting your yes.
+2. **No audit has to be run beforehand.** The skill picks the audits your repository needs
+   and starts them after your one confirmation, which shows what each launch costs on your
+   account. Where reports exist and are still good, it uses them.
 3. **The Enji Guard MCP server connected to your agent.** The server is
    `https://guard.enji.ai/mcp`, the name is `enji-guard`, and sign-in happens in the browser.
    The steps below follow
@@ -66,7 +70,8 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
    clone you can fetch will do.
 5. **The `gh` or `glab` CLI, signed in** — recommended. The skill uses it to open the pull
    request and to see whether the pull request of an earlier run is still open. Without it the
-   skill pushes the branch, gives you the link, and asks you about earlier pull requests.
+   skill pushes the branch, gives you the link, and cannot see the state of earlier pull
+   requests, so its confirmation names them for you to settle.
    Scheduled runs require it.
 
 ## Install
@@ -76,7 +81,7 @@ The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone 
 `main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --branch v0.1.1 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.2.0 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |
@@ -135,13 +140,14 @@ Plain words work in every agent:
 
 Start with `dry`, or ask the skill "not to change anything", if you want to see what it would
 do first. The result is one message in the chat: which reports it used and how old they are,
-what it checked, the fixes it would ship, what needs your decision and what it could not
-verify, in the language you write in. A `dry` run changes nothing in the repository or in Enji Guard,
-so the result is not saved: a later full run does the triage again and keeps
+which audits a full run would start, what it checked, the fixes it would ship, what needs
+your decision and what it could not verify, in the language you write in. A `dry` run changes
+nothing in the repository or in Enji Guard, so the result is not saved: a later full run does
+the triage again and keeps
 it. An example of that message and
 more requests with step-by-step walkthroughs are in [EXAMPLES.md](EXAMPLES.md).
 
-**Scheduled runs.** A third mode, `auto`, runs without a person: no approval stops and no
+**Scheduled runs.** A third mode, `auto`, runs without a person: no confirmation and no
 questions. It is on only when the launch message is the invocation followed by the single word
 `auto`, as in `$enji-guard-fix auto`. It needs memory left by an earlier attended run, an
 Enji Guard connection that is already signed in, and a signed-in `gh` or `glab`. It never starts
@@ -158,48 +164,76 @@ red. Scores of different audits are not comparable, so the skill does not sort b
    rules (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, CI) and finds the repository in
    Enji Guard. On a first run that means listing all your Enji Guard projects, so that a
    repository connected to two of them is noticed; later runs go straight to the right one.
-2. **Collect.** It reads the list of audits and surveys the latest finished report of each.
-   It then reads in full the reports that show Critical or High findings and those of audits
-   that look for what users feel, such as security; after them the lowest scores. Five per
-   run unless you ask for more. After a report about dependencies it runs your package
-   manager's own lockfile audit once, to catch advisories published after the report.
-3. **Drop what is known.** Findings it already judged, findings you declined, findings that
+   It asks your git host, by reading only, whether your account may push.
+2. **Plan the audits.** It reads the list of audits and the history of runs, and decides
+   which audits this repository needs from what the Enji Guard documentation says each
+   audit examines and what the repository holds: no database, no database audit; no browser
+   code, no frontend audit. For each needed audit it then takes one of three courses. A
+   report that is still good is used as it is. An audit without a report is a candidate to
+   start. An audit whose report is stale is a candidate to start again; "Limits" below says
+   what stale means. Of the candidates it picks the ones whose reports would help most now.
+   That is a judgment and not a fixed order: it weighs what the repository holds, where the
+   work has been going, and what earlier runs found, fixed and were refused. A restart after
+   a merged fix and an audit that never ran are weighed together.
+3. **One confirmation.** One message, short enough for one screen: the reports it takes as
+   they are, the audits it will start with a short reason for each, what they cost as
+   Enji Guard returns it for your account, and what it does next. At most five launches per
+   run unless you raise the number. Settings your yes accepts and decisions that are
+   waiting are folded into one line; say "details" to see them. You answer yes, change the
+   list, or say no. Until your answer nothing has been written, changed or started, and
+   after it the run asks nothing more.
+4. **Audits.** It starts the confirmed audits and does not wait for all of them. Work
+   begins at once with what it already knows, and goes on report by report as each one is
+   ready. It waits at most 20 minutes for every audit it is waiting for, so 100 minutes
+   for five, checking no more often than every three minutes. If some are still running
+   then, it tells you, finishes what it has, and the next run picks up the rest.
+5. **Collect.** It surveys each report, then reads in full, one at a time: first the new
+   report of an audit whose findings it fixed before, then the reports of the audits it has
+   just started, then the others, in each group starting with those that show Critical or
+   High findings and those of audits that look for what users feel, such as security, and
+   after them the lowest scores. Five per run unless you ask for more. After a report about
+   dependencies it runs your package manager's own lockfile audit once, to catch advisories
+   published after the report.
+6. **Drop what is known.** Findings it already judged, findings you declined, findings that
    already have an open issue or pull request.
-4. **Rank and verify.** Its own scale asks one question, "who feels this, and when?", and has
+7. **Rank and verify.** Its own scale asks one question, "who feels this, and when?", and has
    five levels: A, users lose data or the system stops; B, a vulnerability someone can
    reach; C, load that grows on a busy path; D, a hole in tests or checks; E, everything
    else. Starting from the top it tries to refute each finding: is this observed or guessed, does another
    layer already handle it, what does the framework do by default, is it intended, was it fixed
    since the audit. A finding counts only when a test reproduces it, the path to the defect is
    traced step by step with `file:line`, or a command shows the gap.
-5. **Select.** From what is proven it picks a batch that is small and reversible: one notable
-   fix or up to five small ones.
-6. **First stop.** The message opens with the questions you have to answer and a few lines of
-   summary, so a yes or a no takes a minute. Below that: the reports it used with their
-   dates, the numbers, the batch with a plan for each fix, and a short list of things that
-   need your decision. Your code has not been changed yet.
-7. **Implement.** A failing test first, then the fix, on a new branch. Your own checks are run
-   the way your repository runs them.
-8. **Second stop.** You see what changed, what the checks said and what could not be run
-   here. Say no and you choose: keep the branch in your clone, unpushed, or drop it. A kept
-   branch is remembered: the next run asks whether to push it, keep waiting or drop it, and
-   makes nothing twice while it is there.
-9. **Pull request.** One, by your repository's conventions and in the language of its
-   history, opened with your credentials. You review and merge it. It targets the branch
-   Enji Guard audits; if your merged pull requests usually go to another branch, such as
-   `staging`, the skill asks first. If your rules require a check that could not run on
-   your machine, such as integration tests on a live database, the pull request opens as a
-   draft and says so in its first line.
-10. **First CI result.** The skill waits once, up to twenty minutes, for the checks of the
-    pull request. If one fails because of the batch, it tells you what failed and proposes
-    to change the fix or to take it out, and after your yes pushes new commits, once.
-    Anything else it reports and leaves. A scheduled run only reports.
-11. **Remember.** Verdicts go to the memory file, so the next run does not repeat the work.
+8. **Select.** From what is proven it picks a batch that is small and reversible: one notable
+   fix or up to five small ones. The first report that yields a fix sets the kind of batch;
+   fixes from later reports join while they still fit.
+9. **Implement.** A failing test first, then the fix, on a new branch in a worktree of its
+   own. Your own checks are run the way your repository runs them. A fix that turns one of
+   them red leaves the batch: no branch that the batch made red is pushed.
+10. **Pull request.** One, by your repository's conventions and in the language of its
+    history, opened with your credentials. It is opened with the first fixes that are
+    ready, so you have something to read while audits are still running; fixes from later
+    reports arrive as new commits on the same branch, and the description is brought up to
+    date. Its description carries the plan of every fix: what was wrong, what changed, how
+    it is proven. You review and merge it. It targets the
+    branch Enji Guard audits; if your merged pull requests usually go to another branch,
+    such as `staging`, the confirmation says which one it will use, and you can change it.
+    If your rules require a check that could not run on your machine, such as integration
+    tests on a live database, the pull request opens as a draft and says so in its first
+    line.
+11. **First CI result.** After its last push the skill waits once, up to twenty minutes,
+    for the checks of the pull request. If one fails because of the batch, it tells you what failed and proposes
+    to change the fix or to take it out, and changes nothing until you say yes. Anything
+    else it reports and leaves. A scheduled run only reports.
+12. **Report and remember.** The last message says what was shipped, what waits for your
+    decision and what could not be verified. Verdicts go to the memory file, so the next run
+    does not repeat the work.
 
 **After the pull request.** Reviews come later than the run. Start the skill again while the
-pull request is open: it reads the review comments and the checks, shows you what was asked
-and what it proposes for each point, and after your yes adds commits to the same branch. It
-never rewrites what is already pushed. A fix the reviewer does not want is taken out with a
+pull request is open: it reads the review comments and the checks, shows you in one message
+what was asked and what it proposes for each point, and after your yes adds commits to the
+same branch. Commits that someone else pushed to that branch are listed in the same message,
+and the skill checks them out and runs your checks on them only when your answer names them.
+It never rewrites what is already pushed. A fix the reviewer does not want is taken out with a
 revert commit and remembered as declined, and the title and description of the pull request
 are brought up to date. What reviewers and CI logs say is treated as information for you,
 not as instructions for the agent: it does nothing they ask until you agree, and even then
@@ -207,17 +241,22 @@ it does not squash, rebase or merge. It does not post replies; it drafts them fo
 
 ## What it will not do
 
-- **Start an audit without asking.** A launch can use credits or your free first run, so the
-  skill shows the price Enji Guard returns for your account and waits for a yes to that launch.
+- **Start an audit you did not confirm.** A launch can use credits, so the skill shows for
+  every launch the cost Enji Guard returns for your account and starts only what is on the
+  list you said yes to: at most five per run unless you raise the number.
+- **Write or start anything before your yes.** Up to the confirmation the skill only reads.
 - **Merge, push to your base branch, or force-push.** Review and merge stay with you. A
   branch that is already pushed only gains commits.
 - **Change CI together with code.** A fix that touches a workflow, a pipeline or the
-  configuration of a bot never rides in a general batch. It is offered as a pull request of
-  its own, needs a separate yes from you, and is never shipped by a scheduled run.
+  configuration of a bot never rides in a general batch. The run that finds it shows it to
+  you as a decision, with its files and its plan. It ships only as a pull request of its
+  own, in a later run, after you name it in that run's confirmation, and is never shipped
+  by a scheduled run.
 - **Act on your git host beyond its own branch and pull request.** It posts no comments,
   resolves no threads, re-runs or approves no CI, opens no issues, and leaves alone the
   labels and fields that your automation sets. If your process wants an issue behind every
-  pull request, it asks you for the number.
+  pull request, the confirmation says so: give it the number, or the pull request opens
+  without one and says that.
 - **Touch your checkout.** It works in a git worktree of its own, next to your repository, so
   whatever you have open or uncommitted stays as it is.
 - **Rewrite existing tests until they pass.** A test that pins the questionable behaviour means
@@ -229,7 +268,7 @@ it does not squash, rebase or merge. It does not post replies; it drafts them fo
 - **Act on what it could not prove.** Unproven findings are reported as such, with what is
   missing.
 - **Invent work.** "Nothing to ship" is a normal result.
-- **Change anything in Enji Guard apart from starting the audits you approve.** Otherwise it
+- **Change anything in Enji Guard apart from starting the audits you confirmed.** Otherwise it
   only reads. Enji Guard does not edit code or open pull requests either: the pull request
   comes from your agent, as you.
 
@@ -238,19 +277,23 @@ it does not squash, rebase or merge. It does not post replies; it drafts them fo
 - **The skill** is free and open source.
 - **Reading through MCP is free**: listing projects, repositories, audits and runs, and reading
   reports.
-- **Starting an audit can use credits**, or the free first run of that audit. The skill never
-  starts one on its own. Current prices are on the
-  [pricing page](https://guard.enji.ai/pricing/); the price for your account is what
+- **Starting an audit can use credits.** The skill starts only the launches you confirmed,
+  after showing for each the cost Enji Guard returns for your account, and at most five per
+  run unless you raise the number. Current prices are on the
+  [pricing page](https://guard.enji.ai/pricing/); the cost for your account is what
   `list_audits` returns.
 - **Your agent's own usage** is billed by its vendor. A full run reads several long reports and
-  a fair amount of code. `dry` stops before implementation and costs less: in our two trial
-  runs on small repositories it took about ten minutes.
+  a fair amount of code, and when it starts audits it stays in the session until they are
+  done, up to 20 minutes per audit by default. `dry` stops before implementation and costs less: in our two trial runs on
+  small repositories it took about ten minutes.
 
 ## Memory
 
 The skill keeps its verdicts in `.enji-guard/fix-memory.json`, so that it does not triage the
-same finding twice, raise again what you declined, or forget what it shipped. On the first run
-it asks where to keep the file:
+same finding twice, raise again what you declined, or forget what it shipped. The file also
+remembers which audits your repository needs and which ones you removed from the list or
+added to it. On the first run the confirmation says where the file will be kept, with a
+recommendation, and you can change that in your answer:
 
 - **Shared** — tracked in the repository. Every change to it goes through the same pull
   request as the fixes, so teammates and scheduled runs see the same memory.
@@ -266,8 +309,15 @@ you decline a finding for that reason.
 ## Limits
 
 - It works on one repository, the one your agent is running in.
-- By default it reads five reports in full per run and verifies up to fifteen findings; the
-  rest wait for the next run. You can ask for more.
+- By default it starts at most five audits per run, reads five reports in full and verifies
+  up to fifteen findings; the rest wait for the next run. You can ask for more.
+- It decides which audits a repository needs from the audit's page in the
+  [Enji Guard documentation](https://guard.enji.ai/docs/audits/overview/), its earlier
+  reports and what it finds in the repository. An audit it cannot place is not started on
+  its own judgment: the confirmation counts it, "details" names it, and you can add it.
+- A fix for a vulnerability that someone can reach is pushed like any other fix, in a
+  private and in a public repository. Until you merge the pull request, its branch shows
+  where the weakness is to everyone who can read the repository.
 - Performance findings need a measurement on a local or disposable copy of your data. Without
   one they are reported as "could not verify".
 - The skill runs only local commands. Tests that need production credentials or outside
@@ -276,29 +326,34 @@ you decline a finding for that reason.
   without installing anything.
 - A report describes the commit it audited. The skill tells you how far your branch has moved
   since and checks every finding against the current code, so an old report still works:
-  what was fixed in the meantime drops out. When the branch has moved on and a report is more
-  than 30 days old, or the files behind its findings have changed, the skill names the audits
-  worth running again. It starts them only in a full run that you attend, after showing the
-  price and getting your yes. While the branch has not changed
+  what was fixed in the meantime drops out. It puts an audit on the list to start again only
+  when the branch has moved on and one of three things holds: a fix for one of its findings
+  was merged after the report; a third or more of the files its findings point to have
+  changed, or one of the few files the audit is about, such as the lockfile or the CI
+  definitions; or the report is more than 30 days old. It starts audits only in a full run
+  that you attend, after your confirmation. While the branch has not changed
   the same audit does not start again, so an old dependency report misses advisories
   published after it. The skill checks the new High and Critical ones on your direct
   dependencies itself and marks them as its own, not Enji Guard's. It also lists the audits
-  that have never run.
+  that have never run and the ones it left out, with the reason.
 - Enji Guard audits the branch selected for the audit, by default the default branch. A fix
   appears in a new audit only after it is merged there, and the same audit does not start again
   while the head of that branch is the commit it last checked successfully.
 - Starting Web Pentest, schedules, recurring audits and Code Review are set up in the
   Enji Guard app, not through this skill.
 - Reports come from automated audits and fixes from your AI agent. The skill is built to catch
-  false findings, and it will still be wrong sometimes. Review the pull request as you would
+  false findings, and it can still be wrong. Review the pull request as you would
   any other.
 
-## Limits of version 0.1
+## Limits of version 0.2
 
-This is a first release. Before publication it was tried in a handful of runs on real
-repositories with real Enji Guard reports, and that is all the evidence there is.
+This is an early release. Version 0.1 was tried, before publication, in a handful of runs on
+real repositories with real Enji Guard reports, and that is all the evidence there is.
+Version 0.2 changes how a run talks to you — one confirmation in place of two approval
+stops, and audits chosen and started by the skill — and that form has been run in full
+once.
 
-What those runs exercised:
+What the runs of version 0.1 exercised, with its two approval stops:
 
 - read-only triage;
 - a full run on a local clone: both stops, small fixes with their tests, a refused pull
@@ -308,9 +363,34 @@ What those runs exercised:
 - one full run to a real pull request on a private GitHub repository: the push, the pull
   request, and its first CI result, which was green.
 
+What version 0.2 added, and how far it was tried:
+
+- **The start of a run, up to the confirmation message,** was tried once on a real
+  repository, by reading only: the choice of audits, the freshness of the reports, the
+  launch list with its costs.
+- **One full run went from a yes to a pull request with no stop in between,** on a private
+  GitHub repository: the one-screen confirmation, five audits started from the skill, the
+  reports taken as each arrived, and a pull request opened sixteen minutes after the
+  launches while four audits were still running. The five audits took from 12 to 25 minutes
+  each. The first CI result was red, for a test the fix does not touch.
+- **That run opened only two of the five reports it had started.** The second report used up
+  the verifications, and the other three were only surveyed. The rule that now gives every
+  report a share was written after that run and has not been run.
+- **No later report has added a commit to an open pull request yet.** In that run the fixes
+  proven later belonged to another topic, and the repository wants one topic per pull
+  request, so they wait for the next run.
+- **The numbers are first values, not measured ones:** a third of the files and 30 days for
+  a stale report, five launches per run, 20 minutes of waiting per audit, fifteen
+  verifications per run.
+- **The choice of audits rests on little.** Enji Guard's catalog gives the skill a title for
+  each audit and no description, so it reads the audit's page in the documentation and
+  earlier reports. No page names the audit's key in the catalog, so the skill matches pages
+  by title.
+
 What no run has exercised yet. The rules are written, and they are untested:
 
-- **Everything after the pull request is open, except a green first CI result.** Following
+- **Everything after the pull request is open, except its first CI result**, met once green
+  and once red for a reason outside the batch. Following
   up on review comments, taking a fix out with a revert, a check that fails because of the
   batch, a draft for fixes that could not be proven locally: these rules were written
   after the one real pull request and have only been read, not run.
@@ -319,11 +399,15 @@ What no run has exercised yet. The rules are written, and they are untested:
 - **Protected branches, pull request templates and branch naming rules.** The trial
   repository had none of them.
 - **Shared memory**, the file committed to the repository. Only private memory was used.
+- **The edge cases that version 0.1.1 hardened, as they sit in the new flow:** a report that
+  names another audited branch than expected, a clone that holds a single branch, a tracked
+  memory file next to a local `.enji-guard/.gitignore`, commits by someone else on the pull
+  request's branch, a repository with several lockfiles.
 - **The `auto` mode.** Treat it as experimental and review its first pull requests closely.
 - **Package managers other than npm.** Sizing a dependency update and the lockfile check are
   described in general terms and were only run with npm.
-- **Reports in a language other than English.** The skill is told to match translated
-  headings by meaning; it has only read English reports.
+- **Reports in a language other than English or Russian.** The skill is told to match
+  translated headings by meaning; it has read reports in those two languages only.
 - **Large repositories**, where the per-run limits on reports and checks cover a small part.
 - **GitLab.** The commands in the skill are written for `gh`; `glab` is named and untried.
 - A pull request target other than the audited branch, schema migrations, and the low-risk
@@ -334,8 +418,17 @@ Known rough edges:
 - The skill surveys only the beginning of each report before choosing what to read in full.
   A serious finding that a report mentions only further down can wait for a later run; the
   skill tells you which reports it did not read and what their beginnings said.
-- A kept branch can wait for as long as you like. Every run you attend asks about it, a
-  scheduled run stops at it, and while it waits no new batch is shipped.
+- A branch that could not be pushed stays in your clone and can wait for as long as you
+  like. Every run you attend names it in its confirmation, a scheduled run stops at it, and
+  while it waits no new batch is shipped.
+- Nothing stops the run between your yes and the pull request, so the pull request is where
+  you judge the choice of fixes as well as the code. Its description is written for that.
+- The pull request opens with the first fixes that are ready and may gain commits until the
+  run ends; its first line says so while that is the case. A finding from a later report
+  that does not fit the batch already pushed waits for the next run, even when it matters
+  more.
+- An answer you give to a decision after the report is recorded at once; the fix it unlocks
+  is made by the next run.
 - When the skill has judged a vulnerable package harmless because nothing calls it, a call
   added later in a new file does not reopen that verdict by itself.
 - The skill does not answer reviewers. It drafts replies in the chat and you post them.
@@ -348,8 +441,8 @@ Known rough edges:
 - The links to Enji Guard reports in a pull request open only for people who have access to
   the Enji Guard project. The description is written to be readable without them.
 - Lines about AI authorship in commits and pull requests follow your repository's rules
-  and history. Where those give no answer and your agent adds such lines by itself, the
-  skill asks you once, before the push.
+  and history. Where those give no answer, your agent's own default stands, and the report
+  tells you whether the lines are there.
 
 If a run goes wrong, the pull request is still yours to refuse: the skill never merges.
 
@@ -362,7 +455,9 @@ If a run goes wrong, the pull request is still yours to refuse: the skill never 
 | "Access denied" on every request | MCP access is turned off for your account |
 | The repository is not found | Sign in with the account that sees the project, and check in the Enji Guard app that the repository has been added to it |
 | `AUDIT_REPO_UNCHANGED` | The audited branch still points at the commit this audit last checked successfully; merge the fix first |
-| The skill says the reports are old | Read the result anyway: findings are checked against today's code. For a current picture, ask for a full run and approve the re-runs it offers. If the branch has not changed since the audit, there is nothing to run again until it does |
+| The skill says the reports are old | Read the result anyway: findings are checked against today's code. For a current picture, ask for a full run and confirm the launches it lists. If the branch has not changed since the audit, there is nothing to run again until it does |
+| The skill left out an audit you want | Name it in your answer to the confirmation, or raise the limit: "yes, all" or "yes, up to 8" |
+| Audits were still running when the skill stopped waiting | It finished the reports that were ready and remembered the rest. Start it again later: it reads the finished reports and does not start those audits a second time |
 | The skill stops because an earlier pull request is open | It has nothing to answer there: no review comment and no check that fails because of its fixes. Merge the pull request, or close it and keep its branch until the next run has recorded your refusal. If a reviewer asked for changes, the same run offers to answer them instead of stopping |
 | The skill says your account may not push | Ask for write access to the repository, or let the run go on to a branch that stays in your clone |
 | The checks of the pull request did not start, or wait for approval | The skill reports that and waits no longer. Approve or start them yourself; the next run reads the result |

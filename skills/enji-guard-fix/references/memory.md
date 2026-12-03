@@ -30,24 +30,32 @@ requests go to can hold a newer copy (repository.md, "Where the pull request goe
 copy with the later `run`. Private memory exists only when no branch holds the tracked file and
 the main working tree has `.enji-guard/.gitignore` alongside `.enji-guard/fix-memory.json`. If
 both exist — a tracked file on `origin/<base>` and a local `.enji-guard/.gitignore` — tell the
-user before writing and ask which placement to keep. Neither, once the base branch is certain,
-means a first run: the default mode opens its first stop with "The first-run question" below.
+user before writing, and let them say which placement to keep. The confirmation is where that
+happens: it states, as a setting a yes accepts, that both exist and that the tracked file is
+used, and the answer can name the private one instead (messages.md, "Settings a yes accepts").
+The skill does not take the tracked file out of the repository: that is a pull request of the
+user's, and until it is merged the private placement cannot be kept. `auto` stops; `dry` reads
+the tracked file and says that both exist. Neither, once the base branch is certain,
+means a first run: the default mode puts "The first-run choice" below into its confirmation.
 
 When memory is written:
 
-- shared — as the last commit of the fix branch, added after the yes at the second stop
-  (SKILL.md, step 6), or in a pull request of its own when nothing ships (step 8);
-- private — in place, before the first approval stop and again in step 8, so that triage is
-  not lost if the user walks away. On a first run it is written right after the answer to
-  the question below;
+- never before the confirmation is answered: steps 0 and 1 only read;
+- shared — as the last commit of the fix branch (SKILL.md, step 8), or in a pull request of
+  its own when nothing ships (step 10);
+- private — in place: right after the confirmation is answered (step 3), again after every
+  round and when the wait for audits ends, and in step 10, so that the run's work is not
+  lost if the session ends early;
 - `dry` reads memory, never writes it and does not ask where to keep it.
 
-### The first-run question
+### The first-run choice
 
-It is the first question in the opening block of the first stop, in the user's language, in
-these words or close to them:
+On a first run the confirmation states where the notes will be kept, as a setting a yes
+accepts: the placement you recommend, in one clause why, and the other one by name
+(messages.md, "Settings a yes accepts"). It is not a separate question. The two placements,
+in the words to use when the user asks what they mean:
 
-> Where should I keep my triage notes, so that the next run does not repeat this work?
+> Where I keep my triage notes, so that the next run does not repeat this work:
 >
 > 1. **In the repository.** `.enji-guard/fix-memory.json` is committed and changes only
 >    through my pull requests. Your team and scheduled runs see the same notes. The file
@@ -56,8 +64,6 @@ these words or close to them:
 > 2. **Only in this clone.** The same file, hidden from git. Nothing about unfixed findings
 >    leaves this machine, and my pull requests describe only what they fix. Other clones and
 >    scheduled runs do not see it.
->
-> I recommend <1 or 2>.
 
 Recommend 2 for a public repository, because of the unfixed weaknesses, and for a user who
 works alone. Recommend 1 for a private repository that several people or a scheduled run will
@@ -84,7 +90,7 @@ not reformat each other's work:
 {"version":1,"run":"2026-12-01T0905Z-4f2a9c1e",
 "repository":{"project_id":"7d2b6c1e-3a54-4f0b-9c8e-5a1d2e3f4b6c","repo_id":"repo_c41f9a2e-6b7d-4e15-8a30-9d2c7b5e1f04","name":"fenwold-market/checkout-service","base":"main","target":null},
 "audits":[
-{"action_key":"audit.tests","latest":"0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20","date":"2026-11-24","commit":"b7e3d0a94c1f58267a9e0d3b5c8f1a2e4d6b7c90","score":26,"survey":"high","reports":["0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20"]}
+{"action_key":"audit.tests","latest":"0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20","date":"2026-11-24","commit":"b7e3d0a94c1f58267a9e0d3b5c8f1a2e4d6b7c90","score":26,"survey":"high","reports":["0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20"],"applies":true,"why":"a practice every codebase needs; tests live in src/**/*.test.ts","pending":null}
 ],
 "findings":[
 {"key":"tests:payment-retry-double-charge","title":"A retried payment can charge the same order twice","level":"A","severity":"Critical","status":"ready","files":["src/orders/pay.ts","src/payments/retry.ts"],"seen":[{"task":"0e9d7c3a-52b1-4c6f-a8e4-1b3f5d7a9c20","id":"F-001","date":"2026-11-24"}],"reviewed":"4f2a9c1e8b7d6a5c3e2f1a0b9c8d7e6f5a4b3c2d","proof":"Traced: POST /orders/:id/pay calls retryCharge (src/payments/retry.ts:41), which sends a second charge without the token of the first attempt (retry.ts:58). Refutation: 1 observed in code; 2 no caller removes duplicates (src/orders/pay.ts:22-40); 3 the pinned payment client adds no token by default (its README for the locked version); 4 nothing in GUARD.md or docs/decisions; 5 unchanged since the audit","note":"Size S: reuse the first attempt's token in the retry; one file and a test","fix":null}
@@ -107,7 +113,7 @@ ordinary JSON from standard input:
 import json, sys
 
 REPO = ("project_id", "repo_id", "name", "base", "target")
-AUDIT = ("action_key", "latest", "date", "commit", "score", "survey", "reports")
+AUDIT = ("action_key", "latest", "date", "commit", "score", "survey", "reports", "applies", "why", "pending")
 FINDING = ("key", "title", "level", "severity", "status", "files", "seen", "reviewed", "proof", "note", "fix")
 STATUSES = {"unchecked", "ready", "fixed", "resolved", "needs-human", "parked", "noise", "refuted", "declined"}
 
@@ -148,17 +154,22 @@ The `repository` record:
 | `project_id`, `repo_id` | the Enji Guard identifiers of this repository |
 | `name` | its provider path, as `list_repositories` returns it |
 | `base` | the base branch |
-| `target` | the branch pull requests go to, as the user answered, which can be the base itself (repository.md, "Where the pull request goes"); `null` while the question has not been asked, and the base is then used |
+| `target` | the branch pull requests go to, as a confirmation settled it, which can be the base itself (repository.md, "Where the pull request goes"); `null` while no confirmation has settled it, and the base is then used |
 
-An audit record, one for every audit met, read or not:
+An audit record, one for every audit of the catalog and every audit met in the run history,
+read or not. An audit that never ran has `null` in `latest`, `date`, `commit`, `score` and
+`survey`:
 
 | Field | Meaning |
 | --- | --- |
 | `action_key` | as Enji Guard returns it, such as `audit.tests` |
 | `latest` | `task_id` of the newest finished report met, surveyed or read |
 | `date`, `commit`, `score` | of that report: the UTC date its run completed, the audited commit, the score as an integer or `null` when it has none |
-| `survey` | what the survey of that report showed: `"high"` when the surveyed bytes show a Critical or High label on any finding — in the summary's count, a findings row or a checklist item; `"none"` when the summary says there is none; `"silent"` otherwise. A label on the score is not a label on a finding. Step 1 orders the reading by it without surveying the same report again. A full read replaces `"silent"` with what the report holds |
+| `survey` | what the survey of that report showed: `"high"` when the surveyed bytes show a Critical or High label on any finding — in the summary's count, a findings row or a checklist item; `"none"` when the summary says there is none; `"silent"` otherwise. A label on the score is not a label on a finding. Step 3 orders the reading by it without surveying the same report again. A full read replaces `"silent"` with what the report holds |
 | `reports` | `task_id`s of the reports read in full, newest first, two at most |
+| `applies` | whether this repository needs the audit (enji-guard.md, "Which audits this repository needs"): `true`, `false`, or `null` when it could not be placed |
+| `why` | one line: what the audit examines, in your phrase, and the fact about the repository that decided `applies`. When the user decided — said the repository does not need the audit, or added it by name — the line starts with `user:` and holds their words and the date; such a verdict is the user's and is not judged again. A launch merely taken off one run's list changes nothing here |
+| `pending` | `task_id` of a run of this audit that was still going when the wait of step 3 ended; `null` otherwise, and `null` again once that run has finished or failed |
 
 A finding record:
 
@@ -180,15 +191,15 @@ A finding record:
 
 | Status | Meaning | Set in |
 | --- | --- | --- |
-| `unchecked` | not verified yet. With `reviewed` set: verified, not enough data. With a link in `fix`: tracked in an open issue or pull request | steps 1–3 |
-| `ready` | proven and through the gates; waits for a batch. With a branch in `fix`: already made on that branch, which was not pushed | steps 0, 4 and 6 |
-| `fixed` | a fix is in the pull request that `fix` names by URL or by branch, is merged, or was made after the audit; waits for a report that has seen it. With private memory the batch becomes `fixed` in step 8, once its pull request is open | steps 0, 3, 6 and 8 |
-| `resolved` | a report that has seen the fix no longer has the finding | step 2 |
-| `needs-human` | proven, and waits for a person: it is not small and reversible, or the user took the work on themselves; on the decision list while `fix` is `null` | step 4, decisions |
-| `parked` | proven, but nobody would notice; returns when its `files` change | step 4 |
-| `noise` | verified, and nobody feels it: it failed gate 3, or it is hygiene, whose `note` says what refuted the harm. A finding dropped by its text in step 2 gets no record | step 4 |
-| `refuted` | the code disproves it, or the owners' recorded intent and its reason do | step 3 |
-| `declined` | the user said no or accepted the risk, or agreed to take the fix out of a pull request at review | steps 0, 2 and 6, decisions, a follow-up |
+| `unchecked` | not verified yet. With `reviewed` set: verified, not enough data. With a link in `fix`: tracked in an open issue or pull request | steps 3–5 |
+| `ready` | proven and through the gates; waits for a batch. With a branch in `fix`: already made on that branch, which was not pushed | steps 0, 6 and 8 |
+| `fixed` | a fix is in the pull request that `fix` names by URL or by branch, is merged, or was made after the audit; waits for a report that has seen it. With private memory the batch becomes `fixed` in step 10, once its pull request is open | steps 0, 5, 8 and 10 |
+| `resolved` | a report that has seen the fix no longer has the finding | step 4 |
+| `needs-human` | proven, and waits for a person: it is not small and reversible, or the user took the work on themselves; on the decision list while `fix` is `null` | step 6, decisions |
+| `parked` | proven, but nobody would notice; returns when its `files` change | step 6 |
+| `noise` | verified, and nobody feels it: it failed gate 3, or it is hygiene, whose `note` says what refuted the harm. A finding dropped by its text in step 4 gets no record | step 6 |
+| `refuted` | the code disproves it, or the owners' recorded intent and its reason do | step 5 |
+| `declined` | the user said no or accepted the risk, or agreed to take the fix out of a pull request at review | steps 0 and 4, decisions, a follow-up |
 
 Three rules hold in every written file, so check them before saving:
 
@@ -233,23 +244,26 @@ history.
 
 ## Decisions
 
-The user answers the decision list in chat. Apply the answer at once and record it:
+The user answers the decision list in the confirmation of a run, or in the conversation
+after a report. Apply the answer at once and record it; an answer given with the
+confirmation can change this run's batch, one given after the report waits for the next run:
 
 - **Yes to a plan** — the user's word passes gate 2. It does not pass gate 1: size, rollback
   and migration rules still apply. Gate 1 passes: `ready`, with the decision and its date in
-  `note`. Gate 1 fails: the record stays `needs-human`; ask where the user will track the work
-  and put that link in `fix`, or the word `owner` when there is none, after which it is no
-  longer listed.
+  `note`. Gate 1 fails: the record stays `needs-human`, and the report says that the fix is
+  larger than this skill ships and asks where the user will track the work; that link goes
+  into `fix`, or the word `owner` when there is none, after which it is no longer listed.
 - **No, or the risk is accepted** — `declined`, with the user's words and the date in `note`.
   If the reason is that the behaviour is intended or the risk is accepted, offer a sentence for
-  `GUARD.md` (enji-guard.md).
+  `GUARD.md` (enji-guard.md): the decision entry already shows its words, so that "accept,
+  with the sentence" settles both.
 - **Removed from the batch** — `declined` in the same way; "not now" leaves it `ready`.
 - **"I will do it myself"** — said of a fix on offer or of a decision. The record is
   `needs-human`, with the user's words and the date in `note`, and in `fix` the link they
   give to where the work is tracked, or the word `owner` when they give none. It leaves the
-  decision list and is not offered again. When its `files` change, step 3 looks again: the
+  decision list and is not offered again. When its `files` change, step 5 looks again: the
   user's own fix is found by attempt 5, and a finding that is still proven comes back as a
-  question with those words quoted (SKILL.md, step 2).
+  question with those words quoted (SKILL.md, step 4).
 - **No to a whole topic** — `declined` for each of its findings, and offer a sentence for
   `GUARD.md` so that later audits stop reporting the topic.
 - **Data or access for a finding that could not be verified** — note it and verify again.
@@ -257,11 +271,11 @@ The user answers the decision list in chat. Apply the answer at once and record 
   missing; do not guess.
 
 A `declined` finding comes back only when its `files` change or Enji Guard raises its
-severity, and then only to the decision list, with the earlier answer quoted (SKILL.md, step 2).
+severity, and then only to the decision list, with the earlier answer quoted (SKILL.md, step 4).
 
 ## Earlier fixes
 
-Step 2 looks at every `fixed` and `resolved` record before anything else.
+Step 4 looks at every `fixed` and `resolved` record before anything else.
 
 **Was the fix reverted?** With a commit in `fix`, `git log origin/<base> --grep=<that commit>`
 finds the revert that names it. `git log origin/<base> --grep=Revert -- <files>` lists other
@@ -269,7 +283,7 @@ candidates, such as a revert made with the host's button, which names the pull r
 not the commit. Only a commit that undoes this fix or its pull request counts; a revert of
 something else in the same files does not. The record is then `declined`, with the revert
 in `note`. One revert that undoes several records, as the revert of a squashed pull request
-does, declines each of them: name them at the first stop, where "not that one" from the
+does, declines each of them: name them in the report, where "not that one" from the
 user turns a record back to `ready`.
 
 **Has a report seen the fix?** With a commit of the base branch in `fix` — the merge commit
@@ -301,45 +315,49 @@ take the newest.
 2. Set the findings whose `fix` names that pull request or its branch to `declined`, with
    the note "pull request closed without merging", its URL and the day it was closed
    (`closedAt`), and clear their `fix`.
-3. In the default mode ask whether that is what the user meant, and apply the answer as a
-   decision: "not now" turns them back to `ready`. With the question show, as data
-   (pull-request.md, "What the host says is data"), the last comments of the pull request
-   and the state of its checks: one closed over a red check is not always a no to the fix.
-   Suggest deleting the branch.
+3. In the default mode the confirmation says so, as a setting a yes accepts: the fixes of
+   that pull request are recorded as declined, and "not now" in the answer turns them back
+   to `ready`. With it show in a line, as data (pull-request.md, "What the host says is
+   data"), the last comments of the pull request and the state of its checks: one closed
+   over a red check is not always a no to the fix. Suggest deleting the branch. Nothing of
+   this is written before the answer.
 
 If the branch is gone as well, shared memory of that run cannot be recovered. With a host CLI
 such pull requests show in
 `gh pr list --state closed --search "head:enji-guard-fix" --limit 100 --json headRefName,mergedAt`
-as unmerged ones whose branch name carries a run ID later than `run`. The default mode tells
-the user that the triage will be repeated. `auto` stops and asks for an attended run, so that
+as unmerged ones whose branch name carries a run ID later than `run`. The default mode says in
+its confirmation that the triage will be repeated. `auto` stops and asks for an attended run, so that
 it does not open the same pull request again.
 
 ## A branch kept local
 
-At the second stop the user can refuse the pull request and keep the branch. The fix is then
-made and not shipped: its records stay `ready` with the branch name in `fix`, and the final
-report gives the commands that push the branch and open the pull request. The branch holds
-only the fixes. With shared memory the memory commit is not on it yet, so memory moves as
-after any run that shipped nothing: a pull request with the one file, if the user agrees
-(SKILL.md, step 8).
+A run leaves its fixes on a branch that was never pushed in three cases: the account may not
+push, and the user said yes to a confirmation that told them so; the host refused the push
+(pull-request.md, "Push access"); or the run ended between its commits and its push. A
+memory file written by version 0.1 can also name a branch the user chose to keep. The fix is
+then made and not shipped: its records stay `ready` with the branch name in `fix`, and the
+final report gives the commands that push the branch and open the pull request. With shared
+memory the branch carries the memory commit, with those records as `ready`, and it holds the
+run's verdicts until the branch is pushed.
 
 Step 0 of a later run meets the branch: its name ends in a run ID, it is in
 `git branch --list '*enji-guard-fix*'` or in the `fix` of a `ready` record, `origin` does not
-have it, and the host knows no pull request for it. Settle it before anything else, in this
-order.
+have it, and the host knows no pull request for it. Work out, in this order, what the
+confirmation will say about it. Nothing is changed before the answer.
 
 **Bind its records.** The records of a branch are those whose `fix` names it and those whose
 key stands in a commit message of the branch
-(`git log --format=%B origin/<base>..<branch>`): step 6 puts the key there. Put the branch
-name into the `fix` of every `ready` record found this way, whatever the user answers later:
-without it a deleted branch could not be told from one that never was. Private memory is
-saved with it at once; `dry` only notes it.
+(`git log --format=%B origin/<base>..<branch>`): step 8 puts the key there. With shared
+memory, a memory file on the branch whose `run` is later than the one on the base branch is
+this run's memory, as for a closed pull request. The branch name goes into the `fix` of
+every `ready` record found this way, whatever the user answers: without it a deleted branch
+could not be told from one that never was. It is written with the run's first memory write;
+`dry` only notes it.
 
 **Know the target.** `<target>` below is `repository.target`, or the base while that is
 `null`. When it is `null` and repository.md, "Where the pull request goes", finds a candidate
-other than the base, the branch may belong on either: show how it stands against both, and
-put the question about the target in the same message as the question about the branch,
-before it.
+other than the base, the branch may belong on either: the confirmation states the target
+first, and then how the branch stands against it.
 
 **Its files** are the files the branch changes
 (`git diff --name-only origin/<target>...<branch>`) together with the `files` of its records.
@@ -349,67 +367,68 @@ before it.
    difference. The user merged it some other way: the records become `fixed`, and `fix` is
    the newest commit on the target that touches those files
    (`git log -1 --format=%H origin/<target> -- <files>`). Suggest deleting the branch, and go
-   on.
-2. **The branch is gone** — named in memory, in neither list. Ask whether deleting it was a
-   no to these fixes, or whether they should be made again:
-   - a no — `declined`, with the user's words and the date; clear `fix`;
-   - again — clear `fix` and say in `note` that the branch is gone. The records are plain
-     `ready`, and step 3 verifies them against today's code whether or not their `files`
-     changed: a fix that arrived some other way is found by attempt 5, and otherwise the fix
-     is planned again.
+   on. Nothing is asked.
+2. **The branch is gone** — named in memory, in neither list. The confirmation says so and
+   states what a yes does: the fixes are made again. Clear `fix` and say in `note` that the
+   branch is gone. The records are plain `ready`, and step 5 verifies them against today's
+   code whether or not their `files` changed: a fix that arrived some other way is found by
+   attempt 5, and otherwise the fix is planned again. If the answer says that deleting the
+   branch was a no to these fixes: `declined`, with the user's words and the date; clear
+   `fix`.
 
-   `auto` stops and changes nothing in the records: the user refused this pull request once.
-   `dry` asks nothing and shows them as "made before on a branch that is gone".
-3. **It is there and its change is not.** Tell the user what it holds, with its commits
-   (`git log --oneline origin/<target>..<branch>`), how many commits the target branch has
-   gained that it lacks (`git rev-list --count <branch>..origin/<target>`), and whether any
-   of them touches its files (`git diff --name-only <branch>...origin/<target>`). Then ask
-   what to do with it, and recommend: pushing when the target has not touched its files,
-   dropping when it has. `auto` stops and changes nothing. `dry` asks nothing: it shows the
-   kept fixes as "made on `<branch>`, not pushed", not as fixes it would ship.
-   - **push it** — not offered when the target branch has changed one of its files, since
-     the fix was proven against older code, nor when the branch holds commits other than
-     those that name finding keys and the skill's own memory commit, as a branch cut from
-     another branch than the target does: drop it then and make the fix again. Otherwise the branch has lain for a while, so
-     check it again before anything leaves the machine. Read the repository's rules
-     (step 0.6), check the branch out detached in the run's worktree, run the repository's
-     checks and, when step 1.6 calls for it, the lockfile check, and show the results as at
-     the second stop of step 6. A check that passes on the commit the branch was cut from and
-     fails on the branch fails because of the fix: the push is not offered, and the choice is
-     to keep waiting or to drop it. A new advisory is shown, does not block the push, and is
-     a candidate of the next run. After the user's yes, with shared memory add the memory
-     commit as step 6 does, a new one even when a refused push left an older one on the
-     branch; because `HEAD` is detached, push `HEAD:refs/heads/<branch>` in step 7 (moving the
-     local `<branch>` ref with `git branch -f <branch> HEAD` only when the user does not have
-     `<branch>` checked out), then go to steps 7 and 8 with this branch: no triage, no other
-     batch. Its records become `fixed` when the pull request is open. On a no, the branch
-     waits;
-   - **keep waiting** — the run triages and takes answers to decisions, and ships nothing.
-     Steps 2 and 3 leave the records of the branch alone: they keep their status and `fix`.
-     Their `seen`, `files` and `severity` are still brought up to date from new reports, as
-     step 1 does for any record, and a severity that rose is named in the header of the first
-     stop. Findings that become `ready` in this run are listed there without a plan and wait
-     for a later batch. If the user says at that stop to push the branch after all, do as
-     under "push it";
+   `auto` stops and changes nothing in the records. `dry` shows them as "made before on a
+   branch that is gone".
+3. **It is there and its change is not.** The confirmation tells the user what it holds,
+   with its commits (`git log --oneline origin/<target>..<branch>`), how many commits the
+   target branch has gained that it lacks (`git rev-list --count <branch>..origin/<target>`),
+   and whether any of them touches its files
+   (`git diff --name-only <branch>...origin/<target>`). It states what a yes does, which is
+   your recommendation — pushing when the target has not touched its files, dropping when
+   it has — and names the other two courses. `auto` stops and changes nothing. `dry` shows
+   the kept fixes as "made on `<branch>`, not pushed", not as fixes it would ship.
+   - **push it** — not recommended and not done when the target branch has changed one of
+     its files, since the fix was proven against older code; nor when the branch holds
+     commits other than those that name finding keys and the skill's own memory commit, as a
+     branch cut from another branch than the target does; nor while the account still may
+     not push. Otherwise this is the whole run: its confirmation has no launch list, and
+     after the yes there are no audits, no triage and no other batch. The branch has lain
+     for a while, so check it again before anything leaves the machine. Check the branch out
+     detached in the run's worktree, run the repository's checks and, when a report about
+     dependencies was read in an earlier run, the lockfile check (enji-guard.md, "Advisories
+     newer than the report"). A check that passes on the commit the branch was cut from and
+     fails on the branch fails because of the fix: nothing is pushed, the branch waits, and
+     the report says what failed. A new advisory is reported, does not block the push, and
+     is a candidate of the next run. With shared memory add the memory commit as step 8
+     does, a new one even when a refused push left an older one on the branch; because
+     `HEAD` is detached, push `HEAD:refs/heads/<branch>` in step 9 (moving the local
+     `<branch>` ref with `git branch -f <branch> HEAD` only when the user does not have
+     `<branch>` checked out), then go to steps 9 and 10 with this branch. Its records
+     become `fixed` when the pull request is open;
+   - **keep waiting** — the run plans its audits, triages and takes answers to decisions,
+     and ships nothing. Steps 4 and 5 leave the records of the branch alone: they keep their
+     status and `fix`. Their `seen`, `files` and `severity` are still brought up to date from
+     new reports, as step 3 does for any record, and a severity that rose is named in the
+     header of the report. Findings that become `ready` in this run are listed there without
+     a plan and wait for a later batch;
    - **drop it** — delete the branch by name (`git branch -D <branch>`) and clear `fix`. Each
      record is `declined` if the user says so, and otherwise `ready` and verified again as in
      point 2.
 
-A branch can wait for as long as the user likes: every attended run asks again. A branch the
-user pushed themselves is on `origin`, so the lock of step 0 judges it by the state of its
-pull request. The skill never rebases a kept branch: that would change commits the user has
-already reviewed.
+A branch can wait for as long as the user likes: the confirmation of every attended run
+names it again. A branch the user pushed themselves is on `origin`, so the lock of step 0
+judges it by the state of its pull request. The skill never rebases a kept branch: that would
+change commits the user has already reviewed.
 
 ## Keeping it small
 
-In step 8 look at records whose status is `unchecked`, `resolved`, `refuted`, `noise` or
+In step 10 look at records whose status is `unchecked`, `resolved`, `refuted`, `noise` or
 `parked`. Remove one when, for every audit in its `seen`, that audit's `reports` holds two
 reports and neither is the one named in `seen`: the two newest reports read no longer have the
 finding. Memory then stays the size of the current reports, not of the whole history. Records
 with any other status are never removed.
 
 A record raised by the advisory check, with its empty `seen`, lives by its lockfile (recorded
-in `files`) and not by reports. In step 2 of every run look at that lockfile on the base
+in `files`) and not by reports. In step 4 of every run look at that lockfile on the base
 branch: once it no longer holds a version in the range written in `note`, a `fixed` record is
-`resolved`, and a record with any other status except `declined` is removed. No re-run is
-offered on its account.
+`resolved`, and a record with any other status except `declined` is removed. No audit is
+started again on its account.

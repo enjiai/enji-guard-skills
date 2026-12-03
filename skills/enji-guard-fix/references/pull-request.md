@@ -1,9 +1,10 @@
 # The pull request
 
 Reference for [SKILL.md](../SKILL.md): what the git host is asked before any work, the files
-that never travel in a general batch, the pull requests of earlier runs, what the second stop
-adds before a push, how the pull request is opened and described, its first CI result, and
-what a later run does with a pull request that reviewers or CI have answered.
+that never travel in a general batch, the pull requests of earlier runs, what is settled
+before a push without asking, how the pull request is opened and described, how it gains
+commits while the run goes on, its first CI result, and what a later run does with a pull
+request that reviewers or CI have answered.
 
 Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command.
 
@@ -34,11 +35,19 @@ command if they want it, and do not do it.
 
 Step 0, not in `dry`. Ask the host, by reading only, whether the signed-in account may push:
 `gh repo view --json viewerPermission` answers `ADMIN`, `MAINTAIN` or `WRITE` when it may.
-Nothing is pushed to find out. If it may not, say so before any work and ask: go on to a
-branch kept local (memory.md, "A branch kept local"), or stop. `auto` stops. Without a host
-CLI, say that push access was not checked and go on.
+Nothing is pushed to find out. If it may not, the confirmation says so, and a yes then means
+that the work ends at a branch kept local (memory.md, "A branch kept local") and no pull
+request is opened. `auto` stops. Without a host CLI, the confirmation says that push access
+was not checked, and the run goes on.
 
-Branch protection and push rules cannot be read this way. A push the host refuses in step 7
+The same step compares the author the commits will carry (`git config user.name` and
+`git config user.email`) with the signed-in host account
+(`gh api user --jq '[.login, .name // empty, .email // empty]'`). When neither the name
+matches `.login` or `.name` (ignoring case) nor the e-mail matches `.email` or a
+`users.noreply` address for `.login`, the confirmation says so in one line. Do not change git
+configuration.
+
+Branch protection and push rules cannot be read this way. A push the host refuses in step 9
 is reported with the host's message. The branch stays as a branch kept local: its records go
 back to `ready` with the branch in `fix`. With shared memory the memory commit is already on
 it; a later push adds a fresh one on top (memory.md, "A branch kept local").
@@ -61,18 +70,20 @@ A fix that changes such a file, in any part, never rides in a general batch:
   with the repository's secrets, is often reviewed by other people than a code change, and
   makes the pull request's own green checks prove less, because they ran the changed
   definition.
-- **A yes of its own.** At the first stop it is a separate question that names the files
-  and comes with the fix's plan: ship it this run in place of the general batch; leave it
-  for a later run, once this run's pull request is merged or closed; the user does it
-  themselves (memory.md, "Decisions"); or no. "Go" to the rest of the message does not cover
-  it. A yes to both it and the general batch means the general batch now and this fix in a
-  later run, because one run opens one pull request: say so. Until its yes the record stays
-  `ready` and is passed over when the batch is chosen.
+- **Named by the user, never assumed.** The run that finds such a fix does not ship it: by
+  then the confirmation is behind it, and that message could not show a fix nobody had
+  found yet. The record stays `ready`, is passed over when the batch is chosen, and is an
+  entry of the decision list in the report, with its files and its plan. The confirmation
+  of a later run offers it under "Only if you name it", again with the files and the plan.
+  A plain yes does not cover it. Named in the answer, it is that run's whole batch, in
+  place of the general one, because one run opens one pull request; the general batch waits
+  for the run after. The user can also say that they do it themselves (memory.md,
+  "Decisions"), or no.
 - **Never in `auto`.** The record stays `ready` and is named in the report.
 - **Check the push first.** Over HTTPS, GitHub refuses a push that changes a workflow file
   when the token lacks the `workflow` scope. `gh auth status` lists the scopes; never print
-  the token. If the scope is missing, tell the user before implementing: granting it is
-  theirs (`gh auth refresh -s workflow`).
+  the token. If the scope is missing, say so in the confirmation that offers the fix:
+  granting it is theirs (`gh auth refresh -s workflow`).
 - **Proof.** The failing-first scenario of gate 1 is the command the definition runs, or a
   check of the definition itself, shown here to fail before and pass after. What can only be
   seen on the host makes the fix "Not proven here": a draft.
@@ -96,29 +107,37 @@ state of each from the host: `gh pr view <URL>` when memory has the URL, otherwi
 | open | "An open pull request" below decides: a follow-up, or a stop with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
 | merged | go on, and suggest deleting the branch if it still exists locally or on `origin`. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
 | closed without merging | the user's "no" to that batch (memory.md, "A closed pull request") |
-| none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: ask whether to open the pull request, delete it, or wait and ship nothing this run; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.6 now, then settle the branch (memory.md, "A branch kept local") |
+| none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: the confirmation states it and what a yes does — open the pull request for it, and nothing else in this run; the answer can instead have it deleted, or left to wait while the run ships nothing; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.5 now, then settle the branch (memory.md, "A branch kept local") |
 
 With private memory, a `fix` that still holds the branch of a pull request the host knows is
 replaced by its URL at the next write.
 
 ## Before the push
 
-The second stop of step 6 shows the diff and the checks. It also says, in a line each,
-whichever of these applies, so that the user's yes covers it:
+Nobody is asked between the last commit and the push. What a person would have been asked is
+settled here, and the report says in a line each how it was settled:
 
+- **The checks.** The repository's checks ran in step 8. A check that passes on the reviewed
+  commit and fails on the branch is the batch's fault, and the fix that causes it has left
+  the batch by now (SKILL.md, "Fixed limits"). A check that already failed on the reviewed
+  commit does not block the push and is named in the description.
 - **Not proven here.** The fixes whose required check could not run on this machine
-  (repository.md, "Which checks to run"). The pull request then opens as a draft; the user
-  can ask for a ready one, or start the missing service and have the check run first.
+  (repository.md, "Which checks to run"). The pull request then opens as a draft, unless the
+  user asked in the confirmation for a ready one. Marking it ready later is the user's, or
+  yours on their word.
 - **An issue the process wants.** When the repository's rules ask for an issue or a ticket
-  behind every pull request and the batch has none: ask for its number, or open the pull
-  request without one and say so in the description. Do not create the issue.
-- **AI authorship lines.** See "Opening it": when the rules and the history do not settle
-  it, this is where the question is asked.
-- **The author of the commits.** Compare `git log -1 --format='%an <%ae>'` on the branch with
-  the signed-in host account (`gh api user --jq '[.login, .name // empty, .email // empty]'`).
-  When neither `%an` matches `.login` or `.name` (ignoring case) nor `%ae` matches `.email` or
-  a `users.noreply` address for `.login`, say so in one line. Do not change git configuration.
-- **What leaves the machine.** The branch, the target, draft or ready, and the title.
+  behind every pull request: use the number the user gave in the confirmation; without one,
+  open the pull request and say in the description that it has none. Do not create the
+  issue.
+- **AI authorship lines.** See "Opening it": the rules, then the history.
+- **The author of the commits.** Step 0 compared the configured author and the confirmation
+  named a mismatch ("Push access"). Now compare `git log -1 --format='%an <%ae>'` on the
+  branch with the signed-in host account
+  (`gh api user --jq '[.login, .name // empty, .email // empty]'`). When neither `%an` matches
+  `.login` or `.name` (ignoring case) nor `%ae` matches `.email` or a `users.noreply` address
+  for `.login`, say so in one line. Do not change git configuration.
+- **What leaves the machine.** The branch and the target were in the confirmation. Draft or
+  ready, and the title, are in the report.
 
 ## Opening it
 
@@ -131,25 +150,75 @@ user the link and the description to paste.
 - **Conventions.** Follow the repository's pull request template, its title and commit
   formats, and its required checks.
 - **Language.** Commits, title and description are written in the language of the
-  repository's recent history, whatever language the conversation is in. The stops stay in
-  the user's language.
+  repository's recent history, whatever language the conversation is in. The confirmation
+  and the report stay in the user's language.
 - **Title.** One fix: it names the fix. Several: the repository's format, naming what was
   fixed in as few words as stay true; when they do not fit, the most important fix and a
   count of the rest. A reviewer reads the title to learn what changed, so "Enji Guard
   fixes" alone is not a title.
 - **Labels and fields.** Set a label, a milestone, an assignee, a reviewer or a project
   field only where the repository's written rules tell the author to, or the user asks for
-  it at a stop. What a bot or a workflow sets or acts on — state labels, size labels, a
+  it in the confirmation. What a bot or a workflow sets or acts on — state labels, size labels, a
   label that starts a merge, board columns — is never set, changed or removed, whoever
   asks. Unsure who sets or reads it: leave it, and say so in the final report.
 - **AI authorship lines.** The skill adds none of its own. Trailers such as
   `Co-authored-by` for an agent, and a "generated with" line in the description, follow the
   repository's rules; where the rules are silent, its recent history: keep them when merged
-  work carries them. When the history has none and your agent environment adds such lines
-  by itself, or the history is mixed, ask at the second stop whether to keep them. `auto`
-  follows the history without asking.
+  work carries them. When the history has none or is mixed, your agent environment's own
+  default stands, in every mode; the report says in one line whether the commits and the
+  pull request carry such lines, so that the user can ask for the other.
 - **Draft or ready.** Ready, unless "Not proven here" applies or the repository's rules ask
   for drafts.
+
+## A pull request that gains commits
+
+A run works in rounds (SKILL.md, step 3): what memory holds first, then each report as it
+becomes readable. The pull request is opened by the first round that has a fix, not when the
+last audit has finished. Three reasons: the user has a result to read while audits are still
+running; CI starts on the first fixes at once; and work that is already proven is not lost
+if the session ends during a long wait. It stays one run, one branch, one pull request, and
+the branch only gains commits.
+
+While the run can still add to it, the description opens with one line saying so: "This
+pull request may gain commits until the run that opened it ends." The last write of the
+description removes the line; a run that adds nothing more removes it with one edit of the
+description at the end.
+
+**What a later round may add.** The batch belongs to the run, and the first push fixed its
+kind (SKILL.md, step 7). A fix joins only while all of this holds:
+
+- the batch is of small fixes and has fewer than five; a size M fix, or one with a
+  migration, is the whole batch and takes nothing more;
+- the new fix is size S and changes no line that an earlier fix of the batch changed;
+- where the repository's rules want one topic per pull request, it is of the same topic.
+
+A `ready` finding that does not fit stays `ready` and goes first next run, even when it
+matters more than what was shipped. A pushed batch is not rebuilt around it: that is the
+price of not waiting, and the report names such findings first.
+
+**Before each later push**, by reading only:
+
+1. `gh pr view <URL> --json state,statusCheckRollup`. The pull request is merged or closed:
+   the user has acted, so nothing more is committed or pushed in this run, and what later
+   rounds prove stays `ready`.
+2. A check of the earlier push has failed because of the batch ("The first CI result" says
+   how to tell): nothing more is pushed, the round's fixes stay `ready`, and the report
+   carries the proposal. Checks that are still running do not hold the push back.
+3. The repository's checks ran on the branch with the round's commits, as in step 8.
+
+Then `git push origin <branch>`, never with force, and bring the title and the description
+up to date (`gh pr edit <URL> --title … --body-file …`): one entry per fix, in the order
+they were made. With shared memory the push ends with a fresh memory commit.
+
+If the host refuses the push because the branch has moved, someone else has pushed to it.
+Do not fetch those commits into the worktree and do not push again: the round's commits
+stay on the local branch, the report says so, and the next run follows up, where the
+confirmation shows those commits before anything is run on them ("An open pull request").
+
+An older `gh` fails on `gh pr edit` with an error about classic projects. Send the same text
+through the host's API then, which changes the description and nothing else:
+`gh api -X PATCH repos/<owner>/<repository>/pulls/<number> -F body=@<file>`. The same goes
+for the edit that removes the first line at the end of the run.
 
 ## The description
 
@@ -158,13 +227,16 @@ description alone. Report links open only for members of the Enji Guard project,
 may depend on them.
 
 1. For a draft, the first line: which fixes are not proven on the author's machine, which
-   check is missing, and that CI or a reviewer is expected to run it.
+   check is missing, and that CI or a reviewer is expected to run it. While the run can
+   still add commits, the line that says so ("A pull request that gains commits").
 2. What this is, in two sentences: the fixes answer findings of Enji Guard audits;
    Enji Guard reported them and changed nothing; each was checked against the code before
    it was fixed, and each commit can be reverted on its own.
 3. One entry per fix, as a table, or as a short list when the cells would run to sentences:
    what was wrong in plain words and who feels it; what changed; how it is proven, that is,
-   the scenario that failed before and passes now; the audit and the link to its report
+   the scenario that failed before and passes now; why it was small enough to ship without
+   asking first — its size and the single revert that undoes it; the audit and the link to
+   its report
    (`report_url`), marked as needing access to the Enji Guard project. A candidate of the
    advisory check carries the link to the advisory and the words "found by the lockfile
    check, not by Enji Guard".
@@ -172,8 +244,9 @@ may depend on them.
 5. Whatever the template asks for; the issue, or that there is none; for a second-tier
    batch, that it is one.
 
-What the plan says a change deliberately leaves alone goes in only as the scope of this
-diff, such as "the retry count is unchanged", and only when a reviewer needs it to judge the
+These entries are the plan of step 7 as it was carried out. Nobody approved it before the
+work, so the reviewer judges the choice of fixes here, together with the code. What the plan
+says a change deliberately leaves alone goes in only as the scope of this diff, such as "the retry count is unchanged", and only when a reviewer needs it to judge the
 change.
 
 **With private memory** nothing about a weakness that stays in the code leaves the machine:
@@ -185,8 +258,9 @@ saying that the pull request updates `.enji-guard/fix-memory.json`.
 
 ## The first CI result
 
-Once the pull request is open, wait one time for the first complete round of the checks it
-started: twenty minutes at most, or the time the user names.
+After the last push of the run, wait one time for the first complete round of the checks
+that push started: twenty minutes at most, or the time the user names. Earlier pushes of the
+same run are not waited for; their checks are only read before the next push.
 `gh pr checks <URL> --watch --interval 30` does the waiting; when your tool calls end sooner
 than that, repeat it until the time is up. The run's worktree stays until the wait is over,
 because a fix needs it.
@@ -194,8 +268,8 @@ because a fix needs it.
 | What happened | What to do |
 | --- | --- |
 | every check passed | say so, with the time it took. If the pull request is a draft because of "Not proven here" and the missing check ran and passed, say that too: marking it ready is the user's, or yours on their word (`gh pr ready <URL>`) |
-| a check failed because of the batch: it passes on the commit the branch was cut from and fails on the branch | handle it once, as an entry of "An open pull request" below, in this run's worktree: say what failed and propose to change the fix or to take it out; after the user's yes, points 4 to 7 there, with the memory of point 6. A failure in the round that follows is reported and left for the next run. `auto` changes nothing: it reports the failure, and the next attended run follows up |
-| a check failed for another reason: it fails on the target branch as well, or it concerns what the batch does not touch | say which check, and why you think the batch is not the cause; leave it |
+| a check failed because of the batch: what failed is something the batch changes or runs, and it passes on the commit the branch was cut from | say what failed and propose to change the fix or to take it out, and end the run with that in its report. Nothing is changed before the user's yes to the proposal. Given in this conversation, the yes starts the follow-up of "An open pull request" below at point 3, and no second message is needed; otherwise the next run finds the pull request open and its confirmation carries the proposal. `auto` reports the failure, and the next attended run follows up |
+| a check failed for another reason: it fails on the target branch as well, or it concerns what the batch does not touch — also when the target branch is green, as with a test that fails now and then | say which check and which test, and why you think the batch is not the cause; leave it, and do not start the check again: that is the user's to do |
 | no check started within a few minutes, a workflow waits for a maintainer's approval, the checks are still running when the time is up, or a run was cancelled or timed out | say which of these it is and what the user can do about it; change nothing. The next run reads the result |
 | the repository runs no CI on pull requests | say so; there is nothing to wait for |
 
@@ -221,16 +295,17 @@ user's.
 **Something to answer** — a reviewer asked for a change or asked a question, or a check
 fails because of the batch. `auto` stops with one line that says so. `dry` lists the items
 and goes on with its triage. In the default mode the run becomes a follow-up: no triage, no
-new batch, no audits, and the same two stops as any run. It still reads the repository's
-rules and checks push access (steps 0.6 and 0.7).
+new batch, no audits, and one confirmation, which carries the proposals (messages.md, "The
+same message in a follow-up"). It still reads the repository's rules and checks push access
+(steps 0.5 and 0.6).
 
 1. **Sort the items.** Each request and each failed check is one item, even when one comment
    holds two. It is about one of the batch's fixes — which one, by file and by commit — or
    about something else, or is not a request.
-2. **First stop.** Open with the question, "apply these proposals?", and one line with the
-   pull request, its state and its checks. Then one entry per item: who asked, by role, with
-   the link; what is asked, in a sentence of your own; and your proposal, one of four:
-   - **change it** — a short plan: what changes and how it is proven. The gates of step 4
+2. **The confirmation.** One line with the pull request, its state and its checks. Then one
+   entry per item: who asked, by role, with the link; what is asked, in a sentence of your
+   own; and your proposal, one of four:
+   - **change it** — a short plan: what changes and how it is proven. The gates of step 6
      still hold. A change that would make the fix larger than its size, change how people
      work, or need an existing test rewritten is not added quietly: either the fix is taken
      out, or the user decides on the behaviour change (memory.md, "Decisions");
@@ -246,30 +321,39 @@ rules and checks push access (steps 0.6 and 0.7).
      target. Say why. The user's yes does not change this; what happens to it outside this
      run is theirs.
 
-   Wait for the answer. The user can accept, change or refuse each entry.
-3. **Work on the same branch.** Run `git fetch origin <branch>:refs/remotes/origin/<branch>`
-   (a plain `git fetch origin` misses the branch in a single-branch clone). If `origin/<branch>`
-   contains commits that no run of this skill made, read their diff, show the commits and
-   changed files to the user, and wait for an explicit yes before checking them out or running
-   any project command (`auto` stops): foreign commits on a pull request branch can alter tests
-   or scripts. Then, in place of the worktree of step 0.5, create the worktree next to
-   `git rev-parse --show-toplevel` (or in `${TMPDIR:-/tmp}` when that parent directory is not
-   writable): `git worktree add <path> <branch>` when the local branch already exists, or
-   `git worktree add -b <branch> <path> origin/<branch>` when the clone lacks it (plain DWIM
-   fails in a single-branch clone). If the user has `<branch>` checked out themselves,
-   ask them to switch away; do not touch their checkout. A local branch that is behind
-   `origin/<branch>` is moved with `git merge --ff-only origin/<branch>`. Commits the local
-   branch has and `origin` lacks were left unpushed by an earlier follow-up: show them and ask
-   whether to build on them. If the two have diverged in any other way, stop and say so.
+   Before sending it, look at the branch, by reading only. Run
+   `git fetch origin <branch>:refs/remotes/origin/<branch>` (a plain `git fetch origin` misses
+   the branch in a single-branch clone). If `origin/<branch>` contains commits that no run of
+   this skill made, read their diff with `git diff` and `git show`, and show the commits and
+   changed files to the user in the message: foreign commits on a pull request branch can
+   alter tests or scripts, so they are checked out, and project commands run on them, only
+   after an explicit yes. A plain yes to the proposals is not one: the message offers it under
+   "Only if you name it", and the answer has to name those commits (`auto` stops). Commits
+   the local branch has and `origin` lacks were left unpushed by an earlier follow-up: name
+   them too, and a yes builds on them. If the user has `<branch>` checked out themselves, the
+   message asks them to switch away before answering; do not touch their checkout. Then wait
+   for the answer. The user can accept, change or refuse each entry. It is the run's only
+   question.
+3. **Work on the same branch.** Fetch the branch again by the same refspec. Foreign commits
+   that the answer did not name, or that arrived after the message, are not checked out and
+   nothing is run on them: give the draft replies, say in the report what waits for the
+   user's word, and end the run. Otherwise, in place of the worktree of step 3, create the
+   worktree next to `git rev-parse --show-toplevel` (or in `${TMPDIR:-/tmp}` when that parent
+   directory is not writable): `git worktree add <path> <branch>` when the local branch
+   already exists, or `git worktree add -b <branch> <path> origin/<branch>` when the clone
+   lacks it (plain DWIM fails in a single-branch clone). A local branch that is behind
+   `origin/<branch>` is moved with `git merge --ff-only origin/<branch>`. If the two have
+   diverged in any other way, or the branch is still checked out elsewhere, stop and say so.
 4. **Add commits, rewrite none.** One commit per entry, its message naming the finding key.
    No amend, no rebase, no squash. A fix is taken out with `git revert --no-edit` of every
    commit that names its key (`git log --format=%H --grep=<key> origin/<target>..HEAD`),
    newest first; do not undo it by hand. The search also returns a longer key that starts
    the same way, such as `<key>-step-2`: revert only commits that name exactly this key.
-5. **Checks and second stop.** Run the repository's checks as in step 6; what cannot run
-   here is left to CI and named. Show the new commits (`git diff origin/<branch>..HEAD`),
-   the results and what could not run, with whatever "Before the push" adds, and wait for a
-   yes. On a no, nothing is pushed and the new commits stay on the local branch.
+5. **Checks.** Run the repository's checks as in step 8; what cannot run here is left to CI
+   and named in the report. A check that passed on the branch before the new commits
+   (`git diff origin/<branch>..HEAD`) and fails with them: nothing is pushed, the new
+   commits stay on the local branch, and the report says what failed. "Before the push"
+   applies as in any run.
 6. **Memory.** With shared memory the copy to work from is the one on the pull request's
    branch (`git show origin/<branch>:.enji-guard/fix-memory.json`). A fix that was changed
    stays `fixed`, with its new paths added to `files`. A fix that was taken out is the
@@ -278,7 +362,7 @@ rules and checks push access (steps 0.6 and 0.7).
    `ready` instead, to be planned again by a later run; "we will fix it another way" is "I
    will do it myself" (memory.md, "Decisions"). The fix and its revert reach the base
    together when the pull request is merged; that pair is not a change to the record's
-   `files`, and step 2 does not send the record back to step 3 on its account. Shared
+   `files`, and step 4 does not send the record back to step 5 on its account. Shared
    memory is committed again as the last commit on the branch; private memory is written in
    place.
 7. **Push and wait.** `git push origin <branch>`, never with force. If the host refuses the
