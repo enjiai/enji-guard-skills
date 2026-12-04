@@ -218,15 +218,42 @@ price of not waiting, and the report names such findings first.
    carries the proposal. Checks that are still running do not hold the push back.
 3. The repository's checks ran on the branch with the round's commits, as in step 8.
 
-Then `git push origin <branch>`, never with force, and bring the title and the description
-up to date (`gh pr edit <URL> --title … --body-file …`): one entry per fix, in the order
-they were made. With shared memory the push ends with a fresh memory commit, on the branch
-that carries the memory file.
+With shared memory, when `<branch>` carries the memory file, commit the fresh
+`.enji-guard/fix-memory.json` as its last commit before pushing; when the first branch of the
+run carries it ("One topic per pull request"), push `<branch>` first and then switch to that
+first branch to commit and push the fresh memory file (if that first pull request is still
+open, unapproved and at the commit this run pushed last). Push with `git push origin <branch>`,
+never with force, and bring the title and the description up to date
+(`gh pr edit <URL> --title … --body-file …`): one entry per fix, in the order they were made.
 
 If the host refuses the push because the branch has moved, someone else has pushed to it.
 Do not fetch those commits into the worktree and do not push again: the round's commits
 stay on the local branch, the report says so, and the next run follows up, where the
 confirmation shows those commits before anything is run on them ("An open pull request").
+
+**When step 3 ends** (all rounds and any wait for audits are over, before the CI wait of
+step 9): later rounds or the end of the wait may have changed shared memory — new verdicts,
+new decisions or `pending` runs — without adding a code fix. When shared memory changed after
+its last push, check the pull request that carries `.enji-guard/fix-memory.json`
+(`gh pr view <URL> --json state,headRefOid,latestReviews,mergeCommit`):
+
+- **Open, `headRefOid` is still the commit this run pushed last, and `latestReviews` holds no
+  `APPROVED` review:** switch to that branch (`git checkout <branch>`), commit the updated
+  `.enji-guard/fix-memory.json`, `git push origin <branch>`, and edit its description to
+  remove the "may gain commits" line and bring "Needs your decision" up to date.
+- **Open, and a reviewer has already approved it (or `headRefOid` moved):** do not push a
+  memory-only commit that could dismiss the approval or touch someone else's commits; only
+  edit its description to remove the "may gain commits" line, and note the unpushed verdicts
+  in the report (if step 9 merges that pull request under "Merging on the user's word",
+  step 10 ships them in `-memory`).
+- **Merged or closed while the rounds ran:** leave it alone (when merged, record `mergeCommit`
+  in `fix`; when closed unmerged, leave `fix` pointing to the pull request so the next run's
+  confirmation settles it under memory.md, "A closed pull request"); fetch fresh
+  `origin/<target>`, and ship what remains in the `-memory` pull request of SKILL.md, step 10.
+
+Also remove the "may gain commits" line from every other still-open pull request of this run
+(and from the first one when shared memory did not change or memory is private) with one edit
+of its description.
 
 An older `gh` fails on `gh pr edit` with an error about classic projects. Send the same text
 through the host's API then, which changes the description and nothing else:
@@ -239,7 +266,7 @@ There is no limit on how many pull requests of this skill are open. One that an 
 opened and that has nothing to answer ("An open pull request") does not stop a new run in
 the default mode and takes none of its places: the run goes on beside it and opens its own,
 one, or up to three where "One topic per pull request" applies. The limit is on what one
-run opens, never on what is open. `auto` goes on beside them as well, and opens one pull
+run opens, never on what is open. `auto` goes on beside them when none carries shared memory, and opens one pull
 request per run.
 
 - **They are left exactly as they are**: no push, no edit of the title or the description,
@@ -263,16 +290,22 @@ request per run.
   conflict. Git decides that, not a reading of the diffs. Before a branch is pushed, take
   the branch of every other open pull request of this skill, of this run and of earlier
   ones, in turn: fetch it by name
-  (`git fetch origin <other branch>:refs/remotes/origin/<other branch>`), then run
+  (`git fetch origin <other branch>:refs/remotes/origin/<other branch>`), and compare the
+  paths each branch changed since it diverged from the target
+  (`git diff --name-only origin/<target>...origin/<other branch>` against
+  `git diff --name-only origin/<target>...HEAD`, three dots on both so later commits on
+  `<target>` are excluded). When they share no path, they merge cleanly without further
+  testing, even if the older pull request already conflicts with `<target>` elsewhere. When
+  they share at least one path, run
   `git merge-tree --write-tree --no-messages origin/<other branch> HEAD` in the run's
-  worktree. Exit 0 is a clean merge. Anything else counts as a conflict: a real one, or a
-  test that could not run. The command only computes the merge: it moves no branch, touches
-  no index and no file of a worktree, and leaves the base as it is. A git older than 2.38
-  lacks this form; there the two must change no file in common
-  (`gh pr diff <URL> --name-only`). A fix that fails the test leaves the branch and stays
-  `ready` until the other pull request is merged or closed, and the report names the pull
-  request it waits for. To keep clear of it, a new test goes into a file or a place of its
-  own where the neighbouring tests allow that.
+  worktree. Exit 0 is a clean merge. Anything else counts as a conflict: a conflict between
+  the two branches, a shared file where `<other branch>` already conflicts with `<target>`,
+  or a git older than 2.38 that lacks `--write-tree` (there any shared path counts as a
+  conflict). The command only computes the merge: it moves no branch, touches no index and
+  no file of a worktree, and leaves the base as it is. A fix whose shared path fails the
+  test leaves the branch and stays `ready` until the other pull request is merged or closed,
+  and the report names the pull request it waits for. To keep clear of it, a new test goes
+  into a file or a place of its own where the neighbouring tests allow that.
 - **Shared memory still waits for its pull request.** The tracked memory file changes in
   every run, and two branches that change it conflict when the second is merged. So while
   an open pull request of this skill carries the memory file, a later run ships no batch:
@@ -329,12 +362,14 @@ Everywhere else, and always in `auto`, a run opens one pull request.
 - **Memory, without two branches writing it.** Private memory is one file in the clone,
   written in place; the `fix` of each record names its own pull request. Shared memory is one
   tracked file, and two branches that change it conflict when the second is merged. So one
-  branch of a run carries it: the first one pushed. After a push of another batch, a fresh
+  branch of a run carries it: the first one pushed. After a push of another batch, while that
+  first pull request is still open, unapproved and at the commit this run pushed last, a fresh
   memory commit goes on that first branch, followed by a plain push of it; the records of the
-  other batches are `fixed` there with their own branch in `fix`, which is how the lock of a
-  later run finds each of them. If that first pull request has been merged or closed in the
-  meantime, what the run learns afterwards travels in the memory-only pull request of
-  SKILL.md, step 10. For the same reason a later run ships no batch while an open pull
+  other batches are `fixed` there with their own branch in `fix`, which — alongside
+  `git ls-remote --heads origin '*enji-guard-fix*'` — is how the lock of a later run finds each
+  of them. If that first pull request has been merged or closed in the meantime, what the run
+  learns afterwards travels in the memory-only pull request of SKILL.md, step 10 (cut from
+  fresh `origin/<target>`). For the same reason a later run ships no batch while an open pull
   request of this skill carries the memory file ("Beside open pull requests").
 
 ## The description
@@ -409,11 +444,25 @@ All of this must hold, read from the host at that moment:
   it, or the lock of step 0 found it by its branch and a `fix` in memory names it. The host
   gives the signed-in account as its author
   (`gh pr view <URL> --json author,headRefOid,isDraft,statusCheckRollup` against
-  `gh api user --jq .login`). Every commit between its target and its head was made by a
-  run of this skill: it names a finding key or is the memory commit, and carries the author
-  of the skill's other commits (`git log --format='%h %an%n%B' origin/<target>..origin/<branch>`,
-  the branch fetched by name first). For a pull request of this run, the head is simply the
-  commit the run pushed last. One commit by anyone else, and the draft stays.
+  `gh api user --jq .login`). For a pull request of this run, `headRefOid` must equal the
+  exact commit SHA this run pushed last. For a pull request of an earlier run, fetch the
+  branch by name (`git fetch origin <branch>:refs/remotes/origin/<branch>`), confirm
+  `git rev-parse origin/<branch>` matches the host's `headRefOid` when read, and check both:
+  1. **Push origin:** on GitHub,
+     `gh api --paginate "repos/<owner>/<repo>/activity?ref=refs/heads/<branch>"` has no entry
+     whose `actor.login` differs from the signed-in account (recorded by the host at push time,
+     so git author/committer headers cannot forge it). Push origin is verified when that list is
+     non-empty and its newest `after` equals `origin/<branch>`, or — when the list is empty on
+     an older branch or unavailable on another host — when local `refs/heads/<branch>` exists
+     in this clone and `origin/<branch>` equals it (or is an ancestor of it when an earlier
+     follow-up left local commits unpushed). Otherwise treat push origin as unverified.
+  2. **Commits on the branch:** in
+     `git log --name-only --format='%h %an <%ae>%n%B' origin/<target>..origin/<branch>`, every
+     commit carries the git author of this user's commits and either names a finding key in its
+     message or changes only `.enji-guard/fix-memory.json` (or `GUARD.md` / `ENJI_GUARD.md`
+     alongside an approved decision).
+
+  One foreign or unverified commit, and the draft stays.
 - **The missing check ran on the head commit and passed.** It is the check the first line
   names, and one the repository's rules require (step 0.5). Find in the CI definition the
   job that runs it, and see among the checks of `headRefOid` that this job ended in
@@ -602,8 +651,10 @@ word").
 **Something to answer** — a reviewer asked for a change or asked a question, or a check
 fails because of the batch. With several open pull requests the follow-up takes every one
 that has something to answer, each on its own branch, one after another. `auto` answers
-nothing: it names each such pull request in its report, leaves it for an attended run, and
-goes on beside it. `dry` lists the items and goes on with its triage. In the default
+nothing: when any open pull request of this skill carries the shared memory file, `auto`
+stops with one line that names it and notes that review items or failed checks wait there;
+otherwise `auto` names each such pull request in its report, leaves it for an attended run,
+and goes on beside it. `dry` lists the items and goes on with its triage. In the default
 mode the run becomes a follow-up: no triage, no new batch, no audits, and one confirmation,
 which carries the proposals (messages.md, "The same message in a follow-up"). It still reads
 the repository's rules and checks push access (steps 0.5 and 0.6).
@@ -633,11 +684,13 @@ the repository's rules and checks push access (steps 0.5 and 0.6).
 
    Before sending it, look at the branch, by reading only. Run
    `git fetch origin <branch>:refs/remotes/origin/<branch>` (a plain `git fetch origin` misses
-   the branch in a single-branch clone). If `origin/<branch>` contains commits that no run of
-   this skill made, read their diff with `git diff` and `git show`, and show the commits and
-   changed files to the user in the message: foreign commits on a pull request branch can
-   alter tests or scripts, so they are checked out, and project commands run on them, only
-   after an explicit yes. A plain yes to the proposals is not one: the message offers it under
+   the branch in a single-branch clone) and check whether anyone else has added to it, the
+   same way "A draft that CI has proven" checks a pull request of an earlier run (host push
+   `activity` or local `refs/heads/<branch>`, and `git log --name-only`). If `origin/<branch>`
+   contains commits that fail either check (or whose push origin could not be verified), read
+   their diff with `git diff` and `git show`, and show the commits and changed files to the
+   user in the message: foreign commits on a pull request branch can alter tests or scripts,
+   so they are checked out, and project commands run on them, only after an explicit yes. A plain yes to the proposals is not one: the message offers it under
    "Only if you name it", and the answer has to name those commits (`auto` stops). Commits
    the local branch has and `origin` lacks were left unpushed by an earlier follow-up: name
    them too, and a yes builds on them. If the user has `<branch>` checked out themselves, the

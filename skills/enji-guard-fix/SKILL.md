@@ -18,7 +18,7 @@ compatibility: >-
   Needs git, a repository connected to an Enji Guard project, and the
   Enji Guard MCP server (https://guard.enji.ai/mcp) connected in the agent.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Fix Enji Guard findings
@@ -91,7 +91,7 @@ on. Two modes named, or any doubt: `dry`.
 - it never calls `run_audit`, never merges, never edits `GUARD.md`, never ships a schema migration,
   a CI or automation change or a fix for a level E finding, and never takes the second tier;
 - it opens one pull request per run, also where the rules want one per topic; open pull requests
-  of earlier runs do not stop it, and those with something to answer wait for an attended run;
+  stop it only when one carries shared memory, and review items wait for an attended run;
 - a `ready` finding it may not ship — a migration, a CI file, a level B fix with private
   memory — stays `ready`, is passed over when the batch is chosen, and is named in the report;
 - nobody answers it: where the default mode puts a choice into the confirmation, `auto` takes
@@ -191,9 +191,9 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
 3. **Enji Guard.** Check that the tools answer and find the repository (enji-guard.md, "Find
    the repository"). No tools, sign-in required, repository missing: stop.
 4. **Lock.** Ask the host for the state of every branch and pull request of an earlier run
-   (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: the run
-   becomes a follow-up, and its confirmation carries the proposals; `auto` only names it in the
-   report. Open with nothing to answer: go on beside it. Any mode stops with one line when it carries shared memory.
+   (pull-request.md, "Pull requests of earlier runs"). Open with something to answer: a
+   follow-up in the default mode; `auto` stops when it carries shared memory and otherwise goes
+   on, naming it. Open with nothing to answer: go on beside it, or stop in any mode when it carries shared memory.
    Merged: go on. Closed unmerged: the user's "no". A branch with no pull request: the
    confirmation settles it (memory.md, "A branch kept local").
 5. **Repository rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the pull request
@@ -471,8 +471,8 @@ The first round with a fix for a batch pushes its branch and opens its pull requ
 target branch, as the user and with the user's own credentials, the way this repository does it
 (pull-request.md, "Opening it" and "The description"): a draft when a fix is not proven here, a
 description a reviewer can judge without access to Enji Guard, and nothing about unfixed findings
-when memory is private. A later round adds to it by a plain push and an updated description
-(pull-request.md, "A pull request that gains commits").
+when memory is private. Later rounds add commits, and the end of step 3 flushes shared memory
+and closes the banner (pull-request.md, "A pull request that gains commits").
 
 After the run's last push wait once, twenty minutes at most, for the first CI result of each pull
 request it pushed to, keeping the worktree (pull-request.md, "The first CI result"). A failure
@@ -484,11 +484,11 @@ word"). Reviews come after the run has ended: the next run finds the pull reques
 
 ## Step 10. Memory and report
 
-1. **Memory.** A run that shipped a batch wrote shared memory in step 8. Otherwise bring
-   memory up to date now (memory.md); with private memory each batch is now `fixed`, with its
-   pull request in `fix`. Shared memory that changed while nothing shipped travels in a
-   pull request of its own with that one file, on the branch `enji-guard-fix/<run ID>-memory`,
-   as the confirmation said; `auto` opens it too. A run cut short still does this when it can.
+1. **Memory.** A run that shipped a batch wrote shared memory on its branch (steps 8–9). Otherwise
+   bring memory up to date now (memory.md); with private memory each batch is `fixed`, with its
+   pull request in `fix`. Unpushed shared memory changes travel in their own pull request on
+   `enji-guard-fix/<run ID>-memory` (cut from fresh `origin/<target>`) when no pull request carrying
+   shared memory is still open; `auto` opens it too. A run cut short still does this when it can.
 2. **Tidy up.** Remove the run's worktree with `git worktree remove` (never `--force` or `rm -rf`),
    after the CI wait of step 9 when there was one; a pushed or kept branch stays. Report, and do not delete, leftovers of interrupted runs.
 3. **After the merge.** Enji Guard sees a fix only after it is merged into the base branch.

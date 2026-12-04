@@ -340,11 +340,16 @@ What the agent does:
 
 1. Finds shared memory on the base branch and a signed-in `gh`. Without either it would stop:
    the first run in a repository is always attended.
-2. Finds two open pull requests of earlier runs. One waits for review and the run goes on
-   beside it. A reviewer asked a question on the other: nobody is there to answer, so the
-   report names it for a run you attend, and the run goes on beside that one as well.
-   Had the last one been closed without merging, it would keep that run's verdicts and mark
-   its fixes as declined instead of proposing them again.
+2. Checks earlier pull requests. None that carries `.enji-guard/fix-memory.json` is open: last
+   night's pull request was merged during the day. (Had one carrying shared memory still been
+   open, review comments or not, `auto` would stop with one line so two branches do not
+   conflict on the memory file. Two secondary topic pull requests from an earlier attended run
+   — whose first pull request, carrying the memory file, has already merged — are still open:
+   one waits for review, and a reviewer asked a question on the other, so the report names
+   that one for a run you attend and `auto` goes on beside both. The same holds in a
+   persistent clone that uses private memory. Had the last pull request been closed without
+   merging, `auto` would keep that run's verdicts and mark its fixes as declined instead of
+   proposing them again.)
 3. Collects, drops, verifies and selects as in the default mode, without the confirmation
    and without the second tier. It works from the reports that exist and names, in its
    report, the audits a full run would start.
