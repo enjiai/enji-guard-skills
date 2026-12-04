@@ -81,7 +81,7 @@ The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone 
 `main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --branch v0.2.0 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.2.1 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |
@@ -155,10 +155,11 @@ It is on only when the launch message is the invocation followed by the single w
 `$enji-guard-fix auto`. It needs memory left by an earlier attended run, an Enji Guard connection
 that is already signed in, and a signed-in `gh` or `glab`. It never starts audits, never merges,
 also when you have allowed merging in the runs you attend, never edits `GUARD.md`, never ships a
-schema migration or a change to CI, and leaves whatever needs your decision in a list. It opens one
-pull request per run, also where your rules want one topic per pull request. Open pull requests of
-earlier runs do not stop it. Review comments wait for a run you attend: answering reviewers needs
-you, so the scheduled run only lists those pull requests in its report.
+schema migration or a change to CI, and leaves whatever needs your decision in a list. It opens one pull request per run, also where your rules want one topic per pull request. While an
+earlier pull request that carries shared memory is open, `auto` stops so the two do not conflict on
+`.enji-guard/fix-memory.json`. With private memory in a persistent clone — or beside secondary topic
+pull requests whose shared-memory pull request has already merged — open pull requests do not stop
+it, and any with review comments wait for an attended run and are listed in its report.
 
 ## What happens in a run
 

@@ -41,9 +41,11 @@ means a first run: the default mode puts "The first-run choice" below into its c
 When memory is written:
 
 - never before the confirmation is answered: steps 0 and 1 only read;
-- shared — as the last commit of the fix branch (SKILL.md, step 8), of the first one when a
-  run has several (pull-request.md, "One topic per pull request"), or in a pull request of
-  its own when nothing ships (step 10);
+- shared — as the last commit of the fix branch (SKILL.md, step 8, and flushed again when the
+  rounds of step 3 end if later rounds changed memory; pull-request.md, "A pull request that
+  gains commits"), of the first branch when a run has several (pull-request.md, "One topic
+  per pull request"), or in a pull request of its own when nothing ships or that first pull
+  request closed or merged mid-run (step 10);
 - private — in place: right after the confirmation is answered (step 3), again after every
   round and when the wait for audits ends, and in step 10, so that the run's work is not
   lost if the session ends early;
