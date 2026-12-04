@@ -484,11 +484,11 @@ word"). Reviews come after the run has ended: the next run finds the pull reques
 
 ## Step 10. Memory and report
 
-1. **Memory.** A run that shipped a batch wrote shared memory on its branch (steps 8–9), unless
-   that pull request closed or merged mid-run. Otherwise bring memory up to date now (memory.md);
-   with private memory each batch is `fixed`, with its pull request in `fix`. Unpushed shared
-   memory changes travel in their own pull request on `enji-guard-fix/<run ID>-memory`, as the
-   confirmation said; `auto` opens it too. A run cut short still does this when it can.
+1. **Memory.** A run that shipped a batch wrote shared memory on its branch (steps 8–9). Otherwise
+   bring memory up to date now (memory.md); with private memory each batch is `fixed`, with its
+   pull request in `fix`. Unpushed shared memory changes travel in their own pull request on
+   `enji-guard-fix/<run ID>-memory` (cut from fresh `origin/<target>`) when no pull request carrying
+   shared memory is still open; `auto` opens it too. A run cut short still does this when it can.
 2. **Tidy up.** Remove the run's worktree with `git worktree remove` (never `--force` or `rm -rf`),
    after the CI wait of step 9 when there was one; a pushed or kept branch stays. Report, and do not delete, leftovers of interrupted runs.
 3. **After the merge.** Enji Guard sees a fix only after it is merged into the base branch.
