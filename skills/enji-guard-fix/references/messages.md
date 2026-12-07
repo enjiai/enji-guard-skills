@@ -32,9 +32,9 @@ In this order:
    those that need a word: "three of them are stale and are not started again in this run".
    No table, and no row per report: the report of the run lists them.
 3. **Audits to start.** The launch list of step 1 as a short table of three columns: the audit
-   by its title without the "Run" and "audit" that Enji Guard's titles carry, "start" or
-   "start again", and its reason from enji-guard.md, "The launch list": one line, about 90
-   characters at most, and fewer when the title is long. Under it one line: the cost, the
+   by its title in the catalog's own language, without the "Run" and "audit" that
+   Enji Guard's titles carry, "start" or "start again", and its reason from enji-guard.md,
+   "The launch list": one line, about 90 characters at most, and fewer when the title is long. Under it one line: the cost, the
    limit and the wait. The cost is given exactly as Enji Guard states it for this account
    (enji-guard.md, "Starting an audit", has the wording for each billing mode): one phrase
    when every launch costs the same, such as "no per-run price on this account"; otherwise a
@@ -55,7 +55,9 @@ In this order:
    branch in this clone and no pull request is opened"; where a required check cannot run
    here, the pull request is "a draft until that check has passed in its CI"; with a target
    other than the base, that target is named; where the repository wants one topic per pull
-   request, "one pull request" becomes "up to three pull requests, one per topic". With the
+   request, "one pull request" becomes "up to three pull requests, one per topic"; where no
+   CI runs on pull requests, the clause about merging says only that nothing is merged,
+   whatever memory holds (pull-request.md, "What may be merged", point 3). With the
    user's standing word in memory, the clause about merging becomes "I merge my own pull
    requests once their checks are green and nobody has asked for anything, as you said on
    <date>; say "no merge" to skip it this time". That clause stays in the message itself
@@ -96,8 +98,9 @@ setting changes the sentence about the outcome, and where a row says "in the mes
 ### Only if you name it
 
 A plain yes leaves these as they are. Each is counted in the folded line, shown in one line
-under "details", and takes effect only when the answer names it. The limit of launches is
-the exception: point 4 already offers it in the message itself.
+under "details", and takes effect only when the answer names it. The limit of launches and
+the audits not needed or not placed are the exception: point 4 already counts them in the
+message itself, so the folded line does not count them again.
 
 | Offer | When it is shown |
 | --- | --- |
@@ -108,7 +111,7 @@ the exception: point 4 already offers it in the message itself.
 | a small fix for a finding rated Critical or High whose harm was refuted | memory holds one on offer |
 | a sentence for `GUARD.md` | one is waiting for approval: the exact words (enji-guard.md, "GUARD.md") |
 | low-risk cleanups | always, in five words: taken only when nothing more important is ready (repository.md, "Second tier") |
-| merging the skill's own pull requests | always, unless the user's standing word is in memory: "merge" lets this run merge its own pull requests once the host shows them green, reviewed where a review is required, and unquestioned; "always merge" keeps that for later runs (pull-request.md, "Merging on the user's word") |
+| merging the skill's own pull requests | always, unless the user's standing word is in memory or no CI runs on pull requests here, where nothing can be merged: "merge" lets this run merge its own pull requests once the host shows them green, reviewed where a review is required, and unquestioned; "always merge" keeps that for later runs (pull-request.md, "Merging on the user's word"). Where the repository's rules say that a merge into the target deploys, the offer says so |
 | commits on the pull request's branch that no run of this skill made | a follow-up found them: the commits and the files they change; named, they are checked out and the project's checks run on them (pull-request.md, "An open pull request") |
 | more reports, more verifications, a longer wait | never printed; taken when the user says so |
 
