@@ -271,11 +271,11 @@ ran are weighed together, on the same grounds:
   tells of ground that has moved. Two audits whose subjects overlap are worth less together
   than apart.
 
-Give every chosen launch one reason that belongs to this repository, in one line of about 90
-characters at most, so that its row in the confirmation does not wrap: "two fixes for its
-findings were merged, nothing has confirmed them yet", "never run; 25 controllers sit behind
-sign-in". A reason that would fit any repository is not one. The confirmation shows these
-reasons, and memory keeps none of them: the next run judges again.
+Give every chosen launch one reason that belongs to this repository, in one short line, so
+that its row in the confirmation does not wrap (messages.md, "The confirmation", point 3):
+"two fixes for its findings were merged, nothing has confirmed them yet", "never run; 25
+controllers sit behind sign-in". A reason that would fit any repository is not one. The
+confirmation shows these reasons, and memory keeps none of them: the next run judges again.
 
 **Five launches per run** unless the user names another number in the confirmation. Five is
 the number of reports a run reads in full, so nothing is started that this run cannot use,
@@ -337,9 +337,10 @@ audits started together ran side by side.
 
 - **Check between pieces of work** — a finding verified, a fix committed, a round finished:
   one `list_audit_runs` with a `limit` that covers the runs still going, or one `get_audit`
-  for each of them, not more often than every three minutes. With nothing to work on, sleep
-  between checks with a shell command, such as `sleep 180`; when your tool calls end sooner,
-  repeat them.
+  for each of them, not more often than every three minutes. With nothing to work on, wait
+  about three minutes between checks with whatever your agent offers: a shell `sleep 180`, a
+  background command, or a watch that ends on a condition. Where one way is refused, use
+  another; when a wait ends sooner, repeat it. Do not check more often instead.
 - **Arrived** is `status: completed` and a report that can be read: fetch its first 3,000
   bytes with `get_audit_report`, which is the survey as well, and its second part when the
   score or the commit has not appeared ("The survey"). While that answers

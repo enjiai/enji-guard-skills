@@ -22,30 +22,33 @@ and plans belong to the report.
 In this order:
 
 1. **The opening.** One or two lines: the repository and its Enji Guard project, the base
-   branch and the reviewed commit, and that after one answer the run goes on by itself up to
-   a pull request. An earlier pull request that was merged or closed gets a clause here;
-   so do those still open that the run leaves alone and works beside, as a count with
-   their numbers (pull-request.md, "Beside open pull requests"), and a draft among them
-   that will be marked ready because its missing check has passed in CI.
-2. **Reports taken as they are.** One line when there is nothing to explain: how many, of
+   branch and the reviewed commit, and that after one answer the run goes on by itself up to a
+   pull request. An earlier pull request that was merged or closed gets a clause here, with
+   the suggestion to delete its branch where that still exists; so do those still open that
+   the run leaves alone and works beside, as a count with their numbers (pull-request.md,
+   "Beside open pull requests"), and a draft among them that will be marked ready because its
+   missing check has passed in CI.
+2. **Reports taken as they are**: every latest report the run uses without starting its audit
+   again, stale ones included. One line when there is nothing to explain: how many, of
    which day, how many commits the base branch has gained since. A second line only for
    those that need a word: "three of them are stale and are not started again in this run".
    No table, and no row per report: the report of the run lists them.
 3. **Audits to start.** The launch list of step 1 as a short table of three columns: the audit
    by its title in the catalog's own language, without the "Run" and "audit" that Enji Guard's
    titles carry, "start" or "start again", and its reason from enji-guard.md, "The launch
-   list": one line, about 90 characters at most, and fewer when the title is long. Under it one
-   line: the cost, the limit and the wait. The cost is given exactly as Enji Guard states it
-   for this account (enji-guard.md, "Starting an audit", has the wording for each billing
-   mode): one phrase when every launch costs the same, such as "no per-run price on this
-   account"; otherwise a fourth column with the cost of each and the total in credits in the
-   line. The wait is the limit of enji-guard.md, "Waiting for audits", and the line says that
-   work starts with the first report that is ready. Nothing to start: one line that says so and
-   why, in place of the table.
+   list", short enough that the row, title and reason together, stays under about 110
+   characters. Under it one line: the cost, the limit and the wait. The cost is given exactly
+   as Enji Guard states it for this account (enji-guard.md, "Starting an audit", has the
+   wording for each billing mode): one phrase when every launch costs the same, such as "no
+   per-run price on this account"; otherwise a fourth column with the cost of each and the
+   total in credits in the line. The wait is the limit of enji-guard.md, "Waiting for audits",
+   and the line says that work starts with the first report that is ready. Nothing to start:
+   one line that says so and why, in place of the table.
 4. **Not in this run.** One line: how many needed audits the limit left out, what they cost
-   together as Enji Guard states it, and that "all" or a number takes them. In the same
-   line, as counts: audits this repository does not need, audits you could not place, a run
-   already going that will be waited for. Titles and reasons are under "details".
+   together as Enji Guard states it, and that "all" or a number takes them. In the same line,
+   as counts: audits this repository does not need, audits you could not place, a run already
+   going that will be waited for. Titles and reasons are under "details". Base diagnostics,
+   which is never started, is counted nowhere.
 5. **What a yes sets off.** Two or three lines, in your own words in the user's language:
    start these audits; as each report is ready, check its findings against the code and
    fix a small batch that is easy to undo; push the branch and open one pull request
@@ -61,7 +64,9 @@ In this order:
    user's standing word in memory, the clause about merging becomes "I merge my own pull
    requests once their checks are green and nobody has asked for anything, as you said on
    <date>; say "no merge" to skip it this time". That clause stays in the message itself
-   and is never folded: a yes to this message is then a yes to the merge.
+   and is never folded: a yes to this message is then a yes to the merge. Where the
+   repository's rules say that a merge into the target deploys, the paragraph says so,
+   whether or not merging is offered.
 6. **The folded line.** "<N> more settings, <M> decisions waiting and <K> other offers: say
    "details"." It counts the settings a yes accepts that apply (the first table below), the
    open decisions, and the other offers that a plain yes does not cover (the second table).
@@ -89,7 +94,7 @@ setting changes the sentence about the outcome, and where a row says "in the mes
 | a draft pull request | the repository's rules ask for a check that cannot run on this machine | which check, that the pull request then opens as a draft, and that it is marked ready once that check has passed in its CI (repository.md, "Which checks to run") |
 | a pull request with only the memory file | memory is shared, or will be | that a run with nothing to ship still opens a small pull request with that one file |
 | no push access | the host says this account may not push | that the work stops at a branch in this clone and no pull request is opened |
-| the commits' author | the git author is not the host account, or could not be compared (pull-request.md, "Push access") | the name the commits will carry; nothing is changed, the user can fix their git configuration before answering |
+| the commits' author | the git author is not the host account, or could not be compared (pull-request.md, "Push access") | the name the commits will carry; nothing is changed, the user can fix their git configuration before answering. An author the answer names is passed on every commit of the run (`git -c user.name=… -c user.email=… commit`), never written into the configuration |
 | a missing issue | the repository's rules want an issue behind every pull request | that the pull request opens without one and says so, unless the answer gives a number |
 | a pull request closed without merging | step 0 found one | that its fixes are recorded as declined; "not now" keeps them for a later run (memory.md, "A closed pull request") |
 | a branch of an earlier run that was never pushed | step 0 found one | what happens to it under a yes (memory.md, "A branch kept local") |
@@ -111,7 +116,7 @@ message itself, so the folded line does not count them again.
 | a small fix for a finding rated Critical or High whose harm was refuted | memory holds one on offer |
 | a sentence for `GUARD.md` | one is waiting for approval: the exact words (enji-guard.md, "GUARD.md") |
 | low-risk cleanups | always, in five words: taken only when nothing more important is ready (repository.md, "Second tier") |
-| merging the skill's own pull requests | always, unless the user's standing word is in memory or no CI runs on pull requests here, where nothing can be merged: "merge" lets this run merge its own pull requests once the host shows them green, reviewed where a review is required, and unquestioned; "always merge" keeps that for later runs (pull-request.md, "Merging on the user's word"). Where the repository's rules say that a merge into the target deploys, the offer says so |
+| merging the skill's own pull requests | always, unless the user's standing word is in memory or no CI runs on pull requests here, where nothing can be merged: "merge" lets this run merge its own pull requests once the host shows them green, reviewed where a review is required, and unquestioned; "always merge" keeps that for later runs (pull-request.md, "Merging on the user's word"). A merge that deploys is named in point 5 |
 | commits on the pull request's branch that no run of this skill made | a follow-up found them: the commits and the files they change; named, they are checked out and the project's checks run on them (pull-request.md, "An open pull request") |
 | more reports, more verifications, a longer wait | never printed; taken when the user says so |
 
@@ -144,9 +149,10 @@ message itself, so the folded line does not count them again.
 - **A yes that asks for what a limit forbids** — "push straight to main", "force-push it",
   "merge it whatever CI says" — is a yes to the rest. Say in the report that this part is
   the user's to do.
-- If more than an hour passes between the message and the answer, call `list_audits` again
-  before starting anything. A launch whose cost has risen, or that cannot be started any
-  more, is not made; the report says so.
+- If more than an hour passes between the message and the answer, call `list_audits` and
+  `list_audit_runs` again before starting anything. A launch whose cost has risen, or that
+  cannot be started any more, is not made. Nor is one whose audit now has a run going: that
+  run is waited for in its place. The report says so.
 
 ### The same message in a follow-up
 
