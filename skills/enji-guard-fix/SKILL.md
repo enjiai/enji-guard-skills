@@ -168,13 +168,13 @@ One question decides the level: **who feels this, and when?**
 Before the code is read, a finding takes the highest level its text supports: one that could
 be A or E is A until step 5 shows otherwise, so step 4 does not drop it unread.
 
-**Critical and High are never dropped quietly.** Enji Guard's severity does not set the level,
-but these findings weigh most on the audit's score. Each one ends the run with an outcome the
-user can read by its title: fixed, refuted or hygiene with the reason, on the decision list,
-could not verify, already tracked elsewhere, or not reached this run. That holds whatever the
-layout of the report: a finding takes the highest label any part of its report gives it
-(enji-guard.md, "Reading a report"). Where its own label is lower than one taken from its
-recommendation or a checklist item, the higher keeps it in steps 4 and 5; step 6 judges its own.
+**Critical and High are never dropped quietly.** Enji Guard's severity does not set the level, but
+these findings weigh most on the audit's score. Each one ends the run with an outcome the user can
+read by its title: fixed, refuted, hygiene, parked or noise with the reason, on the decision list,
+could not verify, already tracked elsewhere, or not reached this run. That holds whatever the layout
+of the report: a finding takes the highest label any part of its report gives it (enji-guard.md,
+"Reading a report"). Where its own label is lower than one taken from its recommendation or a
+checklist item, the higher keeps it in steps 4 and 5; step 6 judges it by its own label.
 
 ## Step 0. Start
 
@@ -379,8 +379,8 @@ The gates do not ban topics. They select what is small and reversible.
   covers them, never by lines (repository.md, "Sizing a dependency update").
 - There is a scenario that fails on the old behaviour and passes on the new: for a gap, the command
   that showed the gap; for a dependency update, the advisory check before and after; for a defect, a
-  test committed with the fix, never a throwaway check. If this repository gives no way to write one,
-  the gate fails.
+  check that stays in the repository, committed with the fix or already there, never a throwaway one.
+  If this repository gives no way to write one, the gate fails.
 - Public interfaces do not change, or only gain: what was built against the old one keeps working.
 - Rollback is a single revert, and no stored data is rewritten.
 - A schema migration only if it is additive, cheap and timed on a copy with production-like

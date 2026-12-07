@@ -52,8 +52,8 @@ The same step compares the author the commits will carry (`git config user.name`
 `git config user.email`) with the signed-in host account
 (`gh api user --jq '[.login, .name // empty, .email // empty]'`). They match when the name
 matches `.login` or `.name` (ignoring case), or the e-mail matches `.email` or a
-`users.noreply` address for `.login`. An account that hides its e-mail can still match: the
-e-mail is among those of the commits the host ties to that account
+`users.noreply` address for `.login`. An e-mail that the profile does not show still matches
+when it is among those of the commits the host ties to that account
 (`gh api "repos/<owner>/<repo>/commits?author=<login>&per_page=30" --jq '.[].commit.author.email'`).
 No match: the confirmation says so in one line. No match while the account hides its e-mail
 and the host ties no commit to it: the line says that the author could not be compared,
@@ -462,8 +462,7 @@ All of this must hold, read from the host at that moment:
      `git log --name-only --format='%h %an <%ae>%n%B' origin/<target>..origin/<branch>`, every
      commit carries the git author of this user's commits and either names a finding key in its
      message or changes only `.enji-guard/fix-memory.json` (with the ignore entry of memory.md,
-     "Format", in the commit that first adds it; or `GUARD.md` / `ENJI_GUARD.md` alongside an
-     approved decision).
+     "Format", or `GUARD.md` / `ENJI_GUARD.md` alongside an approved decision).
 
   One foreign or unverified commit, and the draft stays.
 - **The missing check ran on the head commit and passed.** It is the check the first line

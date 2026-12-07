@@ -113,9 +113,9 @@ not reformat each other's work:
 - a value that is absent is `null` or `[]`; keys are never left out.
 
 With shared memory, a formatter or linter that the repository's checks run over JSON files
-can rewrite or reject this layout. When one covers the file, the commit that first adds the
-file also adds it to that tool's ignore list, and the pull request says so: that entry is the
-only other path a memory commit changes.
+can rewrite or reject this layout. When one covers the file and its ignore list does not name
+it yet, the next memory commit adds it there, and the pull request says so: that entry is the
+only other change a memory commit makes.
 
 ```json
 {"version":1,"run":"2026-12-01T0905Z-4f2a9c1e",

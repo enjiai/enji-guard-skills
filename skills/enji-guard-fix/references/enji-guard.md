@@ -385,9 +385,9 @@ list of names; then red scores, yellow, green, unscored, the lowest score first.
 
 Five reports in full per run unless the user asks for more: each report read in full leaves
 less room to check code. Of the five, one place is held for each launch of this run whose
-report has not been read yet, so a report of the third group is read in full only in a place
-no launch holds. A launch that was refused or failed, or that is still running when the wait
-ends, gives its place back. Name the unread reports in the run report. Base diagnostics is
+report has not been read yet and will not be read outside the limit (point 1), so a report of
+the third group is read in full only in a place no launch holds. A launch that was refused or
+failed, or that is still running when the wait ends, gives its place back. Name the unread reports in the run report. Base diagnostics is
 orientation: its survey is enough and does not count.
 
 Before any report of this run is readable there is still work: what memory already holds
@@ -525,7 +525,7 @@ From its output take only an advisory that is rated High or Critical, names a di
 dependency — a package in that manifest that is not only for development — as the vulnerable
 package itself, and is not in the report. An advisory published after the day the report's
 run completed is not in it; for an older one, search the report's whole text for its ID (GHSA,
-CVE) and for its package with the same vulnerable range, since a report can group advisories
+CVE) or for its package with the same vulnerable range, since a report can group advisories
 under the package that brings them in. Each is a candidate for steps 4–6 like a finding:
 the same proof, the same gates and, when its harm is refuted, the same hygiene outcome. Its
 severity is the advisory's own rating. It has no audited commit: in step 4 check guidance
