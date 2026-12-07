@@ -81,7 +81,7 @@ The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone 
 `main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.2.2 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |
@@ -347,7 +347,9 @@ the first run the confirmation says where the file will be kept, with a recommen
 can change that in your answer:
 
 - **Shared** — tracked in the repository. Every change to it goes through the same pull
-  request as the fixes, so teammates and scheduled runs see the same memory.
+  request as the fixes, so teammates and scheduled runs see the same memory. Where a formatter
+  that your checks run covers JSON, the skill also adds the file to that formatter's ignore
+  list, so the file keeps its one-record-per-line layout.
 - **Private** — untracked and hidden by `.enji-guard/.gitignore`. It stays in your clone.
   Choose it for a public repository: the file names weaknesses that are not fixed yet. With
   private memory the pull request also says nothing about findings it does not fix.

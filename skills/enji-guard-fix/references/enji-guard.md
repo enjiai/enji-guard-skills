@@ -37,10 +37,10 @@ as `cursor` and every other input unchanged, even after an empty page.
 1. Take the provider path from `git remote get-url origin`: drop the host and a trailing
    `.git`, so that `git@github.com:fenwold-market/checkout-service.git` becomes
    `fenwold-market/checkout-service`. Do not print the URL: it can hold a token.
-2. With identifiers in memory, confirm them with `list_repositories` for that project, every
-   page, and go on. Without them, call `list_projects`, every page, and `list_repositories`
-   for every project, and collect each repository whose `name` equals the path, ignoring
-   letter case.
+2. With identifiers in memory or in the launch message, confirm them with `list_repositories`
+   for that project, every page, check that the repository's `name` equals the path, and go
+   on. Without them, call `list_projects`, every page, and `list_repositories` for every
+   project, and collect each repository whose `name` equals the path, ignoring letter case.
 3. One match: keep `project_id`, `repo_id` and `name` for memory. These identifiers are not
    secrets: every report link contains them. Several matches: take the project whose history
    holds the newest finished run for this repository, name it in the confirmation, and let
@@ -92,11 +92,15 @@ score, the branch and commit it audited, and whether it shows a Critical or High
 Memory has them for a report it has met. For any other — its `task_id` is not the audit's
 `latest`, or its `survey` is `null` and it is not in `reports` — call `get_audit_report` with
 a `limit` of 3,000, and once more by cursor if the score or the audited commit has not
-appeared yet. Base diagnostics has no score, so one part is enough for it.
+appeared yet. Base diagnostics has no score and no findings and is never started, so one part
+is enough for it, and the branch and commit it shows or leaves out decide nothing.
 
 The audit's `survey` for memory is `high` when those bytes show a Critical or High label on
 any finding — in the summary's count, a findings row or a checklist item; `none` when the
-summary says there is none; `silent` otherwise. The same bytes usually say what the audit
+summary says there is none, or counts every finding by severity with no Critical or High
+among them; `silent` otherwise. A full read sets it to what the report holds: `high` when any
+finding ends up Critical or High by "Reading a report", a label taken from a recommendation
+or a checklist included; `none` otherwise. The same bytes usually say what the audit
 examined (`What Was Checked`), which "Which audits this repository needs" uses.
 
 ### The audited branch
@@ -175,8 +179,9 @@ page:
 
 1. **Try the address the key suggests**: the `action_key` without `audit.`, with hyphens
    for underscores, as in `https://guard.enji.ai/docs/audits/security/` for
-   `audit.security`. It is the page when it answers and its heading names the same audit
-   as the `title`. Try once; do not guess other spellings.
+   `audit.security`. It is the page when it answers and its heading is about the same audit
+   as the `title`, whatever the wording: "How the security audit works" for a title such as
+   "Run security audit". Try once; do not guess other spellings.
 2. **Otherwise take the list, once per run.** The documentation home,
    `https://guard.enji.ai/docs/`, links every audit page by its title under "Audit
    catalog"; `https://guard.enji.ai/docs/audits/overview/` carries the same list. Where a
@@ -336,7 +341,8 @@ audits started together ran side by side.
   between checks with a shell command, such as `sleep 180`; when your tool calls end sooner,
   repeat them.
 - **Arrived** is `status: completed` and a report that can be read: fetch its first 3,000
-  bytes with `get_audit_report`, which is the survey as well. While that answers
+  bytes with `get_audit_report`, which is the survey as well, and its second part when the
+  score or the commit has not appeared ("The survey"). While that answers
   `report_status: pending`, the report is still being stored: keep checking.
 - **`failed`** is final. The audit is not started a second time in this run: say so in the
   report. The same goes for a run that is merely slow.
@@ -345,6 +351,8 @@ audits started together ran side by side.
   last launch, or from the start of step 3 when nothing was started, and the user can name
   another time in the confirmation. The limit bounds the waiting, not the work: a report in
   hand is finished after it.
+- **No verification left** ends the wait as the time running out does: a report that
+  arrives after that could only be surveyed, and the next run takes it as it is.
 - **When the time is up**, check once more. A report that has arrived is taken like any
   other. For every run still going, write its `task_id` into `pending` of its audit record
   and say in the report which audits are still running and since when. They are not waited
@@ -353,8 +361,10 @@ audits started together ran side by side.
 - **Nothing to work on when the time is up** — no report readable and nothing in memory:
   the run ends with its report and its memory.
 
-Note for each run when it was started, when its report arrived and when its round began:
-the report gives these times.
+The report gives for each run when it was started, when its report arrived and when its
+round began. Enji Guard keeps the first two (`get_audit` gives `created_at` and
+`completed_at`), so read them again when the report is written; note only when each round
+began.
 
 ## Which report next
 
@@ -374,8 +384,12 @@ calls to other services — judged by the subject you worked out for the audit, 
 list of names; then red scores, yellow, green, unscored, the lowest score first.
 
 Five reports in full per run unless the user asks for more: each report read in full leaves
-less room to check code. Name the unread ones in the run report. Base diagnostics is
-orientation: its survey is enough and does not count.
+less room to check code. Of the five, one place is held for each launch of this run whose
+report has not been read yet and will not be read outside the limit (point 1), so a report of
+the third group is read in full only in a place no launch holds. A launch that was refused or
+failed, or that is still running when the wait ends, gives its place back. Name the unread
+reports in the run report. Base diagnostics is orientation: its survey is enough and does not
+count.
 
 Before any report of this run is readable there is still work: what memory already holds
 (SKILL.md, step 3). That is the first round.
@@ -390,10 +404,13 @@ come — this one, the others that are readable and unread, and those of runs st
 rounded up.
 
 - Inside the share the order is that of step 5. One finding taken through step 5 is one
-  verification: a new one, a record verified again, or duplicates from several reports
-  merged into one. What step 4 drops costs none.
-- The round's Critical and High findings are verified beyond the share too, while any
-  verification is left: they are never left unverified for the sake of a later report.
+  verification: a new one, a record verified again, duplicates from several reports merged
+  into one, or findings of one report that share one cause and one fix, verified together
+  with one proof. What step 4 drops costs none.
+- The round's Critical and High findings go on after the share is spent, as long as one
+  verification stays for each report still to come after this one: a High here is not left
+  for a later report's lesser findings, and every report the run waits for still gets its
+  round. Those left unverified here wait for the end of the last round, as below.
 - What the round did not reach gets `unchecked` records. When the round of the last report is
   over, the verifications still left go to those records, by level and then by severity,
   across all the reports.
@@ -447,7 +464,8 @@ For each one:
   `null`, which counts as below Low. When the highest label is not the finding's own — its
   line says Medium and its recommendation is rated High — keep both and show both wherever
   the finding appears, as "Medium; High by the priority of its recommendation". The higher
-  label decides what is never dropped quietly; the user sees where it came from.
+  label decides what is never dropped quietly, step 6 judges the finding by its own label
+  (SKILL.md, "The scale"), and the user sees where each came from.
 - The ID is the report's own, from a heading or from inside a cell; without one use
   `row-<n>`, numbering the report's findings from one in the order they appear, across its
   tables and lists.
@@ -507,7 +525,9 @@ on.
 From its output take only an advisory that is rated High or Critical, names a direct runtime
 dependency — a package in that manifest that is not only for development — as the vulnerable
 package itself, and is not in the report. An advisory published after the day the report's
-run completed is not in it; for an older one, look in the report. Each is a candidate for steps 4–6 like a finding:
+run completed is not in it; for an older one, search the report's whole text for its ID (GHSA,
+CVE) or for its package with the same vulnerable range, since a report can group advisories
+under the package that brings them in. Each is a candidate for steps 4–6 like a finding:
 the same proof, the same gates and, when its harm is refuted, the same hygiene outcome. Its
 severity is the advisory's own rating. It has no audited commit: in step 4 check guidance
 added since publication with `git log --since=<published date> origin/<base> -- <guidance file>`,

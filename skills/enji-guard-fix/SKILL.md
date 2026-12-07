@@ -18,7 +18,7 @@ compatibility: >-
   Needs git, a repository connected to an Enji Guard project, and the
   Enji Guard MCP server (https://guard.enji.ai/mcp) connected in the agent.
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Fix Enji Guard findings
@@ -42,18 +42,16 @@ Three ideas carry the whole skill:
 
 Before step 0 of every run read the five reference files in full:
 
-- [references/enji-guard.md](references/enji-guard.md) — finding the repository in Enji Guard,
-  the seven MCP tools, which audits a repository needs and their documentation pages, how
-  fresh a report is, the launch list, starting audits, reading a report, `GUARD.md`.
+- [references/enji-guard.md](references/enji-guard.md) — finding the repository, the seven MCP
+  tools, which audits are needed, freshness, launching, waiting, reading a report, `GUARD.md`.
 - [references/messages.md](references/messages.md) — the two messages the user reads: the
   confirmation of step 2 and the report that ends the run.
 - [references/memory.md](references/memory.md) — memory between runs: where it lives, its
   format, finding keys, statuses, decisions, a branch that was not pushed.
 - [references/repository.md](references/repository.md) — where the pull request goes, which
   checks to run, the size of a dependency update, migrations, the second tier.
-- [references/pull-request.md](references/pull-request.md) — push access, CI and automation
-  files, pull requests of earlier runs, opening and describing the pull request, its first CI
-  result, marking a draft ready, merging on the user's word, following up on reviews.
+- [references/pull-request.md](references/pull-request.md) — push access, CI files, earlier pull
+  requests, opening and describing one, its first CI result, drafts, merging, reviews.
 
 Tool names here are short, such as `list_audits`. Your agent may show a prefix, as in
 `mcp__enji-guard__list_audits`; if the tools are not loaded yet, look them up by the server
@@ -170,12 +168,13 @@ One question decides the level: **who feels this, and when?**
 Before the code is read, a finding takes the highest level its text supports: one that could
 be A or E is A until step 5 shows otherwise, so step 4 does not drop it unread.
 
-**Critical and High are never dropped quietly.** Enji Guard's severity does not set the level,
-but these findings weigh most on the audit's score. Each one ends the run with an outcome the
-user can read by its title: fixed, refuted or hygiene with the reason, on the decision list,
-could not verify, already tracked elsewhere, or not reached this run. That holds whatever the
-layout of the report: a finding takes the highest label any part of its report gives it
-(enji-guard.md, "Reading a report").
+**Critical and High are never dropped quietly.** Enji Guard's severity does not set the level, but
+these findings weigh most on the audit's score. Each one ends the run with an outcome the user can
+read by its title: fixed, refuted, hygiene, parked or noise with the reason, on the decision list,
+could not verify, already tracked elsewhere, or not reached this run. That holds whatever the layout
+of the report: a finding takes the highest label any part of its report gives it (enji-guard.md,
+"Reading a report"). Where its own label is lower than one taken from its recommendation or a
+checklist item, the higher keeps it in steps 4 and 5; step 6 judges it by its own label.
 
 ## Step 0. Start
 
@@ -247,8 +246,8 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
 
 ## Step 3. Start the audits and work report by report
 
-1. **Record the answer.** Write private memory now (memory.md, "Where memory lives") and
-   apply the user's answers to open decisions (memory.md, "Decisions").
+1. **Record the answer.** Apply the user's answers to open decisions (memory.md, "Decisions"):
+   private memory is written now, shared memory with its first commit (memory.md, "Where memory lives").
 2. **Working copy.** Create `$(dirname "$(git rev-parse --show-toplevel)")/<repository>-enji-guard-fix-<run ID>`
    (or under `${TMPDIR:-/tmp}` when that parent directory is not writable) with
    `git worktree add <path> origin/<base>`, set it up the way the repository's rules say, do all work there, and
@@ -258,9 +257,9 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
    every audit. A round takes one source of findings through steps 4–9: first what memory
    already holds — earlier fixes, `ready` records, records never verified — then one readable
    report at a time (enji-guard.md, "Which report next"). Between rounds check the runs still
-   going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every
-   run waited for (enji-guard.md, "Waiting for audits"); then name the audits still running in
-   the report and in memory, finish what is in hand and go to step 10.
+   going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every run
+   waited for, and no longer once no verification is left (enji-guard.md, "Waiting for audits"); then
+   name the audits still running in the report and in memory, finish what is in hand, go to step 10.
 4. **Read the round's report in full**, five reports per run unless the user asks for more.
    Per finding note the title, Enji Guard's severity, the files in its evidence and where it
    was seen (enji-guard.md, "Reading a report"), and match it to a memory record by key
@@ -356,7 +355,7 @@ Write the outcome into `proof`, on one line: the proof, then the five attempts, 
 | Verdict | Status | Then |
 | --- | --- | --- |
 | proven | set by the gates | step 6 |
-| partly proven | set by the gates | only the proven remainder goes on; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene |
+| partly proven | set by the gates | only the proven remainder goes on, at the level it reaches, as with a harm that a component's default bounds, such as a proxy's timeout; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene |
 | refuted | `refuted` | `note` names the attempt that refuted it |
 | fixed after the audit | `fixed` | `fix` holds the commit |
 | not enough data | `unchecked`, with `reviewed` set | `note` says what is missing and what would settle it; shown under "Could not verify". Not verified again until its `files` change or the user supplies what was missing: a check repeated without new data returns the same nothing |
@@ -378,9 +377,10 @@ The gates do not ban topics. They select what is small and reversible.
   independent steps for separate runs, each with its own record; if it cannot be cut, the
   gate fails. A dependency update is sized by the packages it moves and by whether a check
   covers them, never by lines (repository.md, "Sizing a dependency update").
-- There is a scenario that fails on the old behaviour and passes on the new. For a gap it is
-  the command that showed the gap; for a dependency update, the advisory check before and
-  after. If this repository gives no way to write one, the gate fails.
+- There is a scenario that fails on the old behaviour and passes on the new: for a gap, the command
+  that showed the gap; for a dependency update, the advisory check before and after; for a defect, a
+  check that stays in the repository, committed with the fix or already there, never a throwaway one.
+  If this repository gives no way to write one, the gate fails.
 - Public interfaces do not change, or only gain: what was built against the old one keeps working.
 - Rollback is a single revert, and no stored data is rewritten.
 - A schema migration only if it is additive, cheap and timed on a copy with production-like
@@ -397,8 +397,8 @@ a path that is really used. "Someone might" is not an answer.
 
 The outcome for every proven finding:
 
-- **Ship** — passed all three gates: `ready`. For a Critical or High finding that is not
-  hygiene, Enji Guard's severity stands in for gate 3: it ships once it passes gates 1 and 2.
+- **Ship** — passed all three gates: `ready`. For a finding that is not hygiene and is Critical or
+  High by its own label ("The scale"), its severity stands in for gate 3: gates 1 and 2 suffice.
 - **Hygiene** — step 5 refuted the harm, so gate 3 fails and no label sends the fix to the
   batch: `noise`, the refutation in `note`. If it is rated Critical or High and its fix is
   size S and passes gates 1 and 2, offer the fix in the report: it becomes `ready` only
@@ -459,11 +459,11 @@ because of its fix, take it out of the batch and give it the outcome it now dese
 do not grow the batch, and rebuild only what is not pushed yet. If a batch empties before any
 push, delete its branch; with no batch left, continue at step 10.
 
-Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would
-have been asked. Shared memory goes on the branch as the last commit of every push, on the first
-branch only when the run has several: the batch's findings are `fixed` and their `fix` is the branch
-name. If the confirmation said the account may not push, nothing is pushed: the fixes are recorded
-as `ready` with the branch in `fix` (memory.md, "A branch kept local"); continue at step 10.
+Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would have
+been asked. Shared memory goes on the branch as the last commit of every push, a new commit each
+time, on the first branch only when the run has several: the batch's findings are `fixed` and their
+`fix` is the branch name. If the confirmation said the account may not push, nothing is pushed: the
+fixes are `ready` with the branch in `fix` (memory.md, "A branch kept local"); continue at step 10.
 
 ## Step 9. Pull request
 

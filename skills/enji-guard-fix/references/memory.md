@@ -71,7 +71,9 @@ in the words to use when the user asks what they mean:
 
 Recommend 2 for a public repository, because of the unfixed weaknesses, and for a user who
 works alone. Recommend 1 for a private repository that several people or a scheduled run will
-use. Take the visibility from the host (`gh repo view --json visibility`); unknown: 2.
+use. Several people means two or more authors of `origin/<base>` in the last 90 days, bots left
+out (`git shortlog -sne --since=90.days origin/<base>`). Take the visibility from the host
+(`gh repo view --json visibility`); unknown: 2.
 
 ### Shared memory in a public repository
 
@@ -109,6 +111,11 @@ not reformat each other's work:
 - the keys of a record follow the order of the tables below, with no spaces after `:` or `,`
   outside strings;
 - a value that is absent is `null` or `[]`; keys are never left out.
+
+With shared memory, a formatter or linter that the repository's checks run over JSON files
+can rewrite or reject this layout. When one covers the file and its ignore list does not name
+it yet, the next memory commit adds it there, and the pull request says so: that entry is the
+only other change a memory commit makes.
 
 ```json
 {"version":1,"run":"2026-12-01T0905Z-4f2a9c1e",
@@ -193,7 +200,7 @@ read or not. An audit that never ran has `null` in `latest`, `date`, `commit`, `
 | `action_key` | as Enji Guard returns it, such as `audit.tests` |
 | `latest` | `task_id` of the newest finished report met, surveyed or read |
 | `date`, `commit`, `score` | of that report: the UTC date its run completed, the audited commit, the score as an integer or `null` when it has none |
-| `survey` | what the survey of that report showed: `"high"` when the surveyed bytes show a Critical or High label on any finding — in the summary's count, a findings row or a checklist item; `"none"` when the summary says there is none; `"silent"` otherwise. A label on the score is not a label on a finding. Step 3 orders the reading by it without surveying the same report again. A full read replaces `"silent"` with what the report holds |
+| `survey` | what the survey of that report showed: `"high"`, `"none"` or `"silent"`, as enji-guard.md, "The survey", defines them. A label on the score is not a label on a finding. Step 3 orders the reading by it without surveying the same report again. A full read sets it to what the report holds, by the same section |
 | `reports` | `task_id`s of the reports read in full, newest first, two at most |
 | `applies` | whether this repository needs the audit (enji-guard.md, "Which audits this repository needs"): `true`, `false`, or `null` when it could not be placed |
 | `why` | one line: what the audit examines, in your phrase, and the fact about the repository that decided `applies`. When the user decided — said the repository does not need the audit, or added it by name — the line starts with `user:` and holds their words and the date; such a verdict is the user's and is not judged again. A launch merely taken off one run's list changes nothing here |
