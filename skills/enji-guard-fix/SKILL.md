@@ -355,7 +355,7 @@ Write the outcome into `proof`, on one line: the proof, then the five attempts, 
 | Verdict | Status | Then |
 | --- | --- | --- |
 | proven | set by the gates | step 6 |
-| partly proven | set by the gates | only the proven remainder goes on; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene |
+| partly proven | set by the gates | only the proven remainder goes on, at the level it reaches, as with a harm that a component's default bounds, such as a proxy's timeout; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene |
 | refuted | `refuted` | `note` names the attempt that refuted it |
 | fixed after the audit | `fixed` | `fix` holds the commit |
 | not enough data | `unchecked`, with `reviewed` set | `note` says what is missing and what would settle it; shown under "Could not verify". Not verified again until its `files` change or the user supplies what was missing: a check repeated without new data returns the same nothing |
@@ -377,9 +377,10 @@ The gates do not ban topics. They select what is small and reversible.
   independent steps for separate runs, each with its own record; if it cannot be cut, the
   gate fails. A dependency update is sized by the packages it moves and by whether a check
   covers them, never by lines (repository.md, "Sizing a dependency update").
-- There is a scenario that fails on the old behaviour and passes on the new. For a gap it is
-  the command that showed the gap; for a dependency update, the advisory check before and
-  after. If this repository gives no way to write one, the gate fails.
+- There is a scenario that fails on the old behaviour and passes on the new: for a gap, the command
+  that showed the gap; for a dependency update, the advisory check before and after; for a defect, a
+  test committed with the fix, never a throwaway check. If this repository gives no way to write one,
+  the gate fails.
 - Public interfaces do not change, or only gain: what was built against the old one keeps working.
 - Rollback is a single revert, and no stored data is rewritten.
 - A schema migration only if it is additive, cheap and timed on a copy with production-like
@@ -458,12 +459,11 @@ because of its fix, take it out of the batch and give it the outcome it now dese
 do not grow the batch, and rebuild only what is not pushed yet. If a batch empties before any
 push, delete its branch; with no batch left, continue at step 10.
 
-Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would
-have been asked. Shared memory goes on the branch as the last commit of every push, a new commit
-each time and never a rewritten one, on the first branch only when the run has several: the batch's
-findings are `fixed` and their `fix` is the branch name. If the confirmation said the account may not
-push, nothing is pushed: the fixes are `ready` with the branch in `fix` (memory.md, "A branch kept
-local"); continue at step 10.
+Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would have
+been asked. Shared memory goes on the branch as the last commit of every push, a new commit each
+time, on the first branch only when the run has several: the batch's findings are `fixed` and their
+`fix` is the branch name. If the confirmation said the account may not push, nothing is pushed: the
+fixes are `ready` with the branch in `fix` (memory.md, "A branch kept local"); continue at step 10.
 
 ## Step 9. Pull request
 

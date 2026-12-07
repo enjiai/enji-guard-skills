@@ -84,6 +84,10 @@ as a `Makefile` or package scripts.
 Lines say nothing here: one changed line in a manifest can move a hundred packages in the
 lockfile. Size the update by what it moves.
 
+A move of the toolchain or runtime itself — a version file such as `.nvmrc`, an `engines`
+field, a base image — is not a dependency update: it changes the environment of everyone who
+builds or runs the project, so it fails gate 2 and step 6 gives it the outcome its harm calls for.
+
 **Which update.** The narrowest one that takes the locked version out of the vulnerable
 range: first moving only the package the finding names, by a patch release or an override,
 and only then moving its parent. The narrowest update that works is the fix, whatever the

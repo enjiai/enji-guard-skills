@@ -37,10 +37,10 @@ as `cursor` and every other input unchanged, even after an empty page.
 1. Take the provider path from `git remote get-url origin`: drop the host and a trailing
    `.git`, so that `git@github.com:fenwold-market/checkout-service.git` becomes
    `fenwold-market/checkout-service`. Do not print the URL: it can hold a token.
-2. With identifiers in memory, confirm them with `list_repositories` for that project, every
-   page, and go on. Without them, call `list_projects`, every page, and `list_repositories`
-   for every project, and collect each repository whose `name` equals the path, ignoring
-   letter case.
+2. With identifiers in memory or in the launch message, confirm them with `list_repositories`
+   for that project, every page, check that the repository's `name` equals the path, and go
+   on. Without them, call `list_projects`, every page, and `list_repositories` for every
+   project, and collect each repository whose `name` equals the path, ignoring letter case.
 3. One match: keep `project_id`, `repo_id` and `name` for memory. These identifiers are not
    secrets: every report link contains them. Several matches: take the project whose history
    holds the newest finished run for this repository, name it in the confirmation, and let
@@ -179,8 +179,9 @@ page:
 
 1. **Try the address the key suggests**: the `action_key` without `audit.`, with hyphens
    for underscores, as in `https://guard.enji.ai/docs/audits/security/` for
-   `audit.security`. It is the page when it answers and its heading names the same audit
-   as the `title`. Try once; do not guess other spellings.
+   `audit.security`. It is the page when it answers and its heading is about the same audit
+   as the `title`, whatever the wording: "How the security audit works" for a title such as
+   "Run security audit". Try once; do not guess other spellings.
 2. **Otherwise take the list, once per run.** The documentation home,
    `https://guard.enji.ai/docs/`, links every audit page by its title under "Audit
    catalog"; `https://guard.enji.ai/docs/audits/overview/` carries the same list. Where a
@@ -523,7 +524,9 @@ on.
 From its output take only an advisory that is rated High or Critical, names a direct runtime
 dependency — a package in that manifest that is not only for development — as the vulnerable
 package itself, and is not in the report. An advisory published after the day the report's
-run completed is not in it; for an older one, look in the report. Each is a candidate for steps 4–6 like a finding:
+run completed is not in it; for an older one, search the report's whole text for its ID (GHSA,
+CVE) and for its package with the same vulnerable range, since a report can group advisories
+under the package that brings them in. Each is a candidate for steps 4–6 like a finding:
 the same proof, the same gates and, when its harm is refuted, the same hygiene outcome. Its
 severity is the advisory's own rating. It has no audited commit: in step 4 check guidance
 added since publication with `git log --since=<published date> origin/<base> -- <guidance file>`,
