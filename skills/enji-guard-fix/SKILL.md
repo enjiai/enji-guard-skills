@@ -258,7 +258,7 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
    already holds — earlier fixes, `ready` records, records never verified — then one readable
    report at a time (enji-guard.md, "Which report next"). Between rounds check the runs still
    going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every run
-   waited for and not once no verification is left (enji-guard.md, "Waiting for audits"); then
+   waited for, and no longer once no verification is left (enji-guard.md, "Waiting for audits"); then
    name the audits still running in the report and in memory, finish what is in hand, go to step 10.
 4. **Read the round's report in full**, five reports per run unless the user asks for more.
    Per finding note the title, Enji Guard's severity, the files in its evidence and where it
