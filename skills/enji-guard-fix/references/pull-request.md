@@ -50,10 +50,14 @@ was not checked, and the run goes on.
 
 The same step compares the author the commits will carry (`git config user.name` and
 `git config user.email`) with the signed-in host account
-(`gh api user --jq '[.login, .name // empty, .email // empty]'`). When neither the name
-matches `.login` or `.name` (ignoring case) nor the e-mail matches `.email` or a
-`users.noreply` address for `.login`, the confirmation says so in one line. Do not change git
-configuration.
+(`gh api user --jq '[.login, .name // empty, .email // empty]'`). They match when the name
+matches `.login` or `.name` (ignoring case), or the e-mail matches `.email` or a
+`users.noreply` address for `.login`. An account that hides its e-mail can still match: the
+e-mail is among those of the commits the host ties to that account
+(`gh api "repos/<owner>/<repo>/commits?author=<login>&per_page=30" --jq '.[].commit.author.email'`).
+No match: the confirmation says so in one line. No match while the account hides its e-mail
+and the host ties no commit to it: the line says that the author could not be compared,
+not that it differs. Do not change git configuration.
 
 Branch protection and push rules cannot be read this way. A push the host refuses in step 9
 is reported with the host's message. The branch stays as a branch kept local: its records go
@@ -142,10 +146,8 @@ settled here, and the report says in a line each how it was settled:
 - **AI authorship lines.** See "Opening it": the rules, then the history.
 - **The author of the commits.** Step 0 compared the configured author and the confirmation
   named a mismatch ("Push access"). Now compare `git log -1 --format='%an <%ae>'` on the
-  branch with the signed-in host account
-  (`gh api user --jq '[.login, .name // empty, .email // empty]'`). When neither `%an` matches
-  `.login` or `.name` (ignoring case) nor `%ae` matches `.email` or a `users.noreply` address
-  for `.login`, say so in one line. Do not change git configuration.
+  branch with the signed-in host account the same way, and say in one line when they do not
+  match or could not be compared. Do not change git configuration.
 - **What leaves the machine.** The branch and the target were in the confirmation. Draft or
   ready, and the title, are in the report.
 

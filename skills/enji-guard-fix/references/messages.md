@@ -89,7 +89,7 @@ setting changes the sentence about the outcome, and where a row says "in the mes
 | a draft pull request | the repository's rules ask for a check that cannot run on this machine | which check, that the pull request then opens as a draft, and that it is marked ready once that check has passed in its CI (repository.md, "Which checks to run") |
 | a pull request with only the memory file | memory is shared, or will be | that a run with nothing to ship still opens a small pull request with that one file |
 | no push access | the host says this account may not push | that the work stops at a branch in this clone and no pull request is opened |
-| the commits' author | the git author is not the host account | the name the commits will carry; nothing is changed, the user can fix their git configuration before answering |
+| the commits' author | the git author is not the host account, or could not be compared (pull-request.md, "Push access") | the name the commits will carry; nothing is changed, the user can fix their git configuration before answering |
 | a missing issue | the repository's rules want an issue behind every pull request | that the pull request opens without one and says so, unless the answer gives a number |
 | a pull request closed without merging | step 0 found one | that its fixes are recorded as declined; "not now" keeps them for a later run (memory.md, "A closed pull request") |
 | a branch of an earlier run that was never pushed | step 0 found one | what happens to it under a yes (memory.md, "A branch kept local") |
