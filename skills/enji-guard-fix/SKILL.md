@@ -53,9 +53,8 @@ Before step 0 of every run read the five reference files in full:
 - [references/pull-request.md](references/pull-request.md) — push access, CI files, earlier pull
   requests, opening and describing one, its first CI result, drafts, merging, reviews.
 
-Tool names here are short, such as `list_audits`. Your agent may show a prefix, as in
-`mcp__enji-guard__list_audits`; if the tools are not loaded yet, look them up by the server
-name `enji-guard`. On GitLab read "merge request" for "pull request".
+Tool names here are short, such as `list_audits`; your agent may show a prefix, as in
+`mcp__enji-guard__list_audits`. Tools not loaded yet are found by the server name `enji-guard`.
 
 ## Terms
 
@@ -174,7 +173,8 @@ read by its title: fixed, refuted, hygiene, parked or noise with the reason, on 
 could not verify, already tracked elsewhere, or not reached this run. That holds whatever the layout
 of the report: a finding takes the highest label any part of its report gives it (enji-guard.md,
 "Reading a report"). Where its own label is lower than one taken from its recommendation or a
-checklist item, the higher keeps it in steps 4 and 5; step 6 judges it by its own label.
+checklist item, the higher keeps it in step 4 and in the order of step 5; only its own label takes
+it past a round's share of the verifications or counts in step 6.
 
 ## Step 0. Start
 
@@ -362,9 +362,9 @@ Write the outcome into `proof`, on one line: the proof, then the five attempts, 
 
 A round stops when its candidates or its share of the verifications run out (enji-guard.md, "A
 round's share of the verifications"); the run, after fifteen in all unless the user asks for
-more, or earlier once no batch the run may ship has room left — one size M fix or five size S
-fixes each — and every Critical and High finding of the reports read has a verdict. What was not
-reached stays `unchecked` and is reported as a count, with Critical and High listed by title.
+more, or earlier once no batch the run may ship has room left (step 7), every Critical and High
+finding of the reports read has a verdict, and no report of this run's launches is left to read.
+What was not reached stays `unchecked` and is reported as a count, Critical and High by title.
 
 ## Step 6. Gates
 

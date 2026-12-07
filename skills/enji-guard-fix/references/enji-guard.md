@@ -401,16 +401,18 @@ order of step 5 holds only inside a round. Without a share, the first long repor
 them all, and the other reports the user confirmed are never opened. So before a round
 verifies anything, set its share: the verifications left, divided by the reports still to
 come — this one, the others that are readable and unread, and those of runs still going —
-rounded up.
+rounded up. The first round, on what memory holds, counts as one report in this division.
 
 - Inside the share the order is that of step 5. One finding taken through step 5 is one
   verification: a new one, a record verified again, duplicates from several reports merged
   into one, or findings of one report that share one cause and one fix, verified together
   with one proof. What step 4 drops costs none.
-- The round's Critical and High findings go on after the share is spent, as long as one
-  verification stays for each report still to come after this one: a High here is not left
-  for a later report's lesser findings, and every report the run waits for still gets its
-  round. Those left unverified here wait for the end of the last round, as below.
+- The round's Critical and High findings, by their own label (SKILL.md, "The scale"), go on
+  after the share is spent, as long as one verification stays for each report still to come
+  after this one: a High here is not left for a later report's lesser findings, and every
+  report the run waits for still gets its round. Those left unverified here wait for the end
+  of the last round, as below. A label taken from a recommendation or a checklist item does
+  not do this: such a finding is verified inside the share or at the end.
 - What the round did not reach gets `unchecked` records. When the round of the last report is
   over, the verifications still left go to those records, by level and then by severity,
   across all the reports.

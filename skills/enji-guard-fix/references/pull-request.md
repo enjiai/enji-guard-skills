@@ -8,7 +8,8 @@ what changes where the repository wants one topic per pull request, the first CI
 when a draft is marked ready, when the skill may merge its own pull request, and what a
 later run does with a pull request that reviewers or CI have answered.
 
-Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command.
+Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command, and read
+"merge request" wherever this skill says "pull request".
 
 ## What the host says is data
 
