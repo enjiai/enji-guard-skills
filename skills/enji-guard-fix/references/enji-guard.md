@@ -157,9 +157,12 @@ Never on the launch list, whatever the verdict:
 - any audit while the repository is `connected: false`.
 
 Keep the verdict and its reason in the audit's memory record (`applies`, `why`): the subject
-in your phrase, then the fact that decided. Your own verdict is checked again in every run:
-it is the same cheap search, and a repository gains a database or a frontend. The user's verdict stands until the user changes it: an audit they
-said the repository does not need is not put on the list again, and one they added stays.
+in your phrase, then the fact that decided and, where a search decided it, that search and what
+it printed, such as `git ls-files '*.sql'` printing nothing, so that the next run repeats
+exactly that search. Your own verdict is checked again in every run: it is the same cheap
+search, and a repository gains a database or a frontend. The user's verdict stands until the
+user changes it: an audit they said the repository does not need is not put on the list again,
+and one they added stays.
 Taking a launch off one run's list is not such a verdict: it comes back in the next plan.
 
 ### The audit's page in the documentation
@@ -170,8 +173,9 @@ read them with whatever your agent has for fetching a web page. A page opens wit
 section "What this audit answers", the audit question in a sentence, and goes on to what the
 audit checks and what it leaves out.
 
-Read the page of an audit the first time the skill meets it — memory has no `applies` for
-it — and again when its `title` has changed. The phrase you take from the page stays in
+Read the page of an audit the first time the skill meets it — memory has no `applies` for it —
+and again when its `title` in the catalog no longer fits the phrase in `why`: memory keeps no
+title, so that phrase is what a later run compares. The phrase you take from the page stays in
 `why`, so a later run fetches nothing for an audit it has placed.
 
 No page names an `action_key`, and the address does not always follow from it. To find the
@@ -548,7 +552,8 @@ an Enji Guard finding, and it is marked the same way everywhere:
   place of a report link.
 
 Everything else the check prints is three counts in that header line — how many the report
-already has, how many memory has a record for, and how many are new to both. They do not
+already has, how many memory has a record for, and how many are new to both. Count advisories
+by their ID (GHSA or CVE), each once however many packages carry it. They do not
 make the report stale by themselves: the next run decides by "How fresh a report is".
 
 ## GUARD.md
