@@ -111,9 +111,9 @@ on. Two modes named, or any doubt: `dry`.
 - **One pull request per run**, three where the repository's rules want one topic per pull
   request. What earlier runs left open neither counts nor stops the run, except for shared
   memory (pull-request.md, "Beside open pull requests" and "One topic per pull request").
-- **CI and automation files travel alone.** A fix that changes a workflow, a pipeline or the
-  configuration of a bot is never part of a general batch: a pull request of its own, only
-  after the user named that fix in a confirmation that showed its files and its plan, never
+- **CI and automation files travel alone.** A fix that changes a workflow, a pipeline, a deploy
+  job or the configuration of a bot is never part of a general batch: a pull request of its own,
+  only after the user named that fix in a confirmation that showed its files and its plan, never
   in `auto` (pull-request.md, "CI and automation files").
 - **The repository's rules add to this skill and never lift these limits.** `AGENTS.md`,
   `CLAUDE.md`, `CONTRIBUTING.md`, templates and CI set conventions and restrictions. If they call
@@ -295,9 +295,9 @@ the commit in `fix` or, when `fix` holds no commit of the base, the latest chang
 | is level E and not rated Critical or High; a finding that no part of its report rates counts as below High, unless that report leaves a Critical or High unaccounted for (enji-guard.md, "Reading a report") | no record: it is counted, and the second tier may take it from its report |
 
 The rows apply from the top, and the first that fits decides. "Covered" means every place the
-finding names; otherwise it is not covered, and `note` says which part is. A status given
-here is a verdict: set `reviewed` to the reviewed commit, except in the third row. Two kinds
-of record go on to step 5 despite an earlier verdict:
+finding names; otherwise only the part no issue tracks goes on, and `note` names the issue and
+the part it covers. A status given here is a verdict: set `reviewed` to the reviewed commit,
+except in the third row. Two kinds of record go on to step 5 despite an earlier verdict:
 
 - a `noise` or `parked` record whose severity has risen to High or Critical since its verdict;
 - a `declined` record, or one the user took on themselves (`needs-human` with `fix` set), whose
@@ -355,7 +355,7 @@ Write the outcome into `proof`, on one line: the proof, then the five attempts, 
 | Verdict | Status | Then |
 | --- | --- | --- |
 | proven | set by the gates | step 6 |
-| partly proven | set by the gates | only the proven remainder goes on, at the level it reaches, as with a harm that a component's default bounds, such as a proxy's timeout; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene |
+| partly proven | set by the gates | only the proven remainder goes on, at the level it reaches, as with a harm that a component's default bounds, such as a proxy's timeout; `note` says what fell away. A fact that stands while its harm is refuted goes on as hygiene, level E. A fact that stands while its harm is neither traced nor refuted goes on at level E under its severity, and is not hygiene; when that harm hangs on a fact about the project that the repository cannot settle, step 6 makes it a decision |
 | refuted | `refuted` | `note` names the attempt that refuted it |
 | fixed after the audit | `fixed` | `fix` holds the commit |
 | not enough data | `unchecked`, with `reviewed` set | `note` says what is missing and what would settle it; shown under "Could not verify". Not verified again until its `files` change or the user supplies what was missing: a check repeated without new data returns the same nothing |
