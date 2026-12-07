@@ -173,7 +173,8 @@ but these findings weigh most on the audit's score. Each one ends the run with a
 user can read by its title: fixed, refuted or hygiene with the reason, on the decision list,
 could not verify, already tracked elsewhere, or not reached this run. That holds whatever the
 layout of the report: a finding takes the highest label any part of its report gives it
-(enji-guard.md, "Reading a report").
+(enji-guard.md, "Reading a report"). Where its own label is lower than one taken from its
+recommendation or a checklist item, the higher keeps it in steps 4 and 5; step 6 judges its own.
 
 ## Step 0. Start
 
@@ -256,10 +257,9 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
    every audit. A round takes one source of findings through steps 4–9: first what memory
    already holds — earlier fixes, `ready` records, records never verified — then one readable
    report at a time (enji-guard.md, "Which report next"). Between rounds check the runs still
-   going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every
-   run waited for and not once no verification is left (enji-guard.md, "Waiting for audits");
-   then name the audits still running in the report and in memory, finish what is in hand and
-   go to step 10.
+   going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every run
+   waited for and not once no verification is left (enji-guard.md, "Waiting for audits"); then
+   name the audits still running in the report and in memory, finish what is in hand, go to step 10.
 4. **Read the round's report in full**, five reports per run unless the user asks for more.
    Per finding note the title, Enji Guard's severity, the files in its evidence and where it
    was seen (enji-guard.md, "Reading a report"), and match it to a memory record by key
@@ -396,8 +396,8 @@ a path that is really used. "Someone might" is not an answer.
 
 The outcome for every proven finding:
 
-- **Ship** — passed all three gates: `ready`. For a Critical or High finding that is not
-  hygiene, Enji Guard's severity stands in for gate 3: it ships once it passes gates 1 and 2.
+- **Ship** — passed all three gates: `ready`. For a finding that is not hygiene and is Critical or
+  High by its own label ("The scale"), its severity stands in for gate 3: gates 1 and 2 suffice.
 - **Hygiene** — step 5 refuted the harm, so gate 3 fails and no label sends the fix to the
   batch: `noise`, the refutation in `note`. If it is rated Critical or High and its fix is
   size S and passes gates 1 and 2, offer the fix in the report: it becomes `ready` only

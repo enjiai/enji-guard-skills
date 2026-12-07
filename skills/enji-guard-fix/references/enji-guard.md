@@ -92,11 +92,15 @@ score, the branch and commit it audited, and whether it shows a Critical or High
 Memory has them for a report it has met. For any other — its `task_id` is not the audit's
 `latest`, or its `survey` is `null` and it is not in `reports` — call `get_audit_report` with
 a `limit` of 3,000, and once more by cursor if the score or the audited commit has not
-appeared yet. Base diagnostics has no score, so one part is enough for it.
+appeared yet. Base diagnostics has no score and no findings and is never started, so one part
+is enough for it, and the branch and commit it shows or leaves out decide nothing.
 
 The audit's `survey` for memory is `high` when those bytes show a Critical or High label on
 any finding — in the summary's count, a findings row or a checklist item; `none` when the
-summary says there is none; `silent` otherwise. The same bytes usually say what the audit
+summary says there is none, or counts every finding by severity with no Critical or High
+among them; `silent` otherwise. A full read sets it to what the report holds: `high` when any
+finding ends up Critical or High by "Reading a report", a label taken from a recommendation
+or a checklist included; `none` otherwise. The same bytes usually say what the audit
 examined (`What Was Checked`), which "Which audits this repository needs" uses.
 
 ### The audited branch
@@ -458,7 +462,8 @@ For each one:
   `null`, which counts as below Low. When the highest label is not the finding's own — its
   line says Medium and its recommendation is rated High — keep both and show both wherever
   the finding appears, as "Medium; High by the priority of its recommendation". The higher
-  label decides what is never dropped quietly; the user sees where it came from.
+  label decides what is never dropped quietly, step 6 judges the finding by its own label
+  (SKILL.md, "The scale"), and the user sees where each came from.
 - The ID is the report's own, from a heading or from inside a cell; without one use
   `row-<n>`, numbering the report's findings from one in the order they appear, across its
   tables and lists.
