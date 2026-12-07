@@ -8,7 +8,8 @@ what changes where the repository wants one topic per pull request, the first CI
 when a draft is marked ready, when the skill may merge its own pull request, and what a
 later run does with a pull request that reviewers or CI have answered.
 
-Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command.
+Commands are written for GitHub's `gh`; on GitLab use the matching `glab` command, and read
+"merge request" wherever this skill says "pull request".
 
 ## What the host says is data
 
@@ -71,10 +72,13 @@ These are the files that decide what runs automatically and with which rights:
 - CI workflow and pipeline definitions: `.github/workflows/`, `.gitlab-ci.yml` and the files
   it includes, the configuration of any other CI system;
 - the configuration of bots and host automation: dependency update bots, `CODEOWNERS`,
-  release, labelling and merge automation, git hooks the repository installs.
+  release, labelling and merge automation, git hooks the repository installs;
+- what a deploy or release job runs on a server it reaches: a build-tool target, a script or
+  an infrastructure role that the job invokes by name, such as the `deploy` target of a
+  `Makefile`. A change there changes what runs automatically in production.
 
-A script that CI merely calls is ordinary code. When unsure whether a file is one of these,
-treat it as one.
+A script that CI merely calls to build or test is ordinary code. When unsure whether a file
+is one of these, treat it as one.
 
 A fix that changes such a file, in any part, never rides in a general batch:
 
@@ -118,7 +122,7 @@ state of each from the host: `gh pr view <URL>` when memory has the URL, otherwi
 | State | What the run does |
 | --- | --- |
 | open | "An open pull request" below decides: a follow-up when it has something to answer; otherwise the run goes on beside it ("Beside open pull requests"), and only shared memory that travels in that pull request stops the run with one line. `dry` reports the state and goes on, reading shared memory from the pull request's branch |
-| merged | go on, and suggest deleting the branch if it still exists locally or on `origin`. Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. With shared memory this is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
+| merged | go on, and suggest deleting the branch if it still exists locally or on `origin` (messages.md, "The confirmation", point 1; in `dry` and `auto`, the report). Its `ready` records become `fixed`, and the `fix` of every record that named it becomes the merge commit (`mergeCommit`), which is on the target branch whatever the merge method. The run uses that commit from here on, in the freshness test of step 1 and in step 4, before memory is rewritten. With shared memory it is written with the next memory write the run makes anyway; alone it is no reason for a pull request with the memory file |
 | closed without merging | the user's "no" to that batch (memory.md, "A closed pull request") |
 | none, or no CLI to tell | a branch that `origin` has, or that only `fixed` records name: the confirmation states it and what a yes does — open the pull request for it, and nothing else in this run; the answer can instead have it deleted, or left to wait while the run ships nothing; `auto` stops. Any other was kept local or lost: find the candidate target of step 0.5 now, then settle the branch (memory.md, "A branch kept local") |
 

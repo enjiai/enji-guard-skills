@@ -157,9 +157,12 @@ Never on the launch list, whatever the verdict:
 - any audit while the repository is `connected: false`.
 
 Keep the verdict and its reason in the audit's memory record (`applies`, `why`): the subject
-in your phrase, then the fact that decided. Your own verdict is checked again in every run:
-it is the same cheap search, and a repository gains a database or a frontend. The user's verdict stands until the user changes it: an audit they
-said the repository does not need is not put on the list again, and one they added stays.
+in your phrase, then the fact that decided and, where a search decided it, that search and what
+it printed, such as `git ls-files '*.sql'` printing nothing, so that the next run repeats
+exactly that search. Your own verdict is checked again in every run: it is the same cheap
+search, and a repository gains a database or a frontend. The user's verdict stands until the
+user changes it: an audit they said the repository does not need is not put on the list again,
+and one they added stays.
 Taking a launch off one run's list is not such a verdict: it comes back in the next plan.
 
 ### The audit's page in the documentation
@@ -170,8 +173,9 @@ read them with whatever your agent has for fetching a web page. A page opens wit
 section "What this audit answers", the audit question in a sentence, and goes on to what the
 audit checks and what it leaves out.
 
-Read the page of an audit the first time the skill meets it — memory has no `applies` for
-it — and again when its `title` has changed. The phrase you take from the page stays in
+Read the page of an audit the first time the skill meets it — memory has no `applies` for it —
+and again when its `title` in the catalog no longer fits the phrase in `why`: memory keeps no
+title, so that phrase is what a later run compares. The phrase you take from the page stays in
 `why`, so a later run fetches nothing for an audit it has placed.
 
 No page names an `action_key`, and the address does not always follow from it. To find the
@@ -271,11 +275,11 @@ ran are weighed together, on the same grounds:
   tells of ground that has moved. Two audits whose subjects overlap are worth less together
   than apart.
 
-Give every chosen launch one reason that belongs to this repository, in one line of about 90
-characters at most, so that its row in the confirmation does not wrap: "two fixes for its
-findings were merged, nothing has confirmed them yet", "never run; 25 controllers sit behind
-sign-in". A reason that would fit any repository is not one. The confirmation shows these
-reasons, and memory keeps none of them: the next run judges again.
+Give every chosen launch one reason that belongs to this repository, in one short line, so
+that its row in the confirmation does not wrap (messages.md, "The confirmation", point 3):
+"two fixes for its findings were merged, nothing has confirmed them yet", "never run; 25
+controllers sit behind sign-in". A reason that would fit any repository is not one. The
+confirmation shows these reasons, and memory keeps none of them: the next run judges again.
 
 **Five launches per run** unless the user names another number in the confirmation. Five is
 the number of reports a run reads in full, so nothing is started that this run cannot use,
@@ -337,9 +341,10 @@ audits started together ran side by side.
 
 - **Check between pieces of work** — a finding verified, a fix committed, a round finished:
   one `list_audit_runs` with a `limit` that covers the runs still going, or one `get_audit`
-  for each of them, not more often than every three minutes. With nothing to work on, sleep
-  between checks with a shell command, such as `sleep 180`; when your tool calls end sooner,
-  repeat them.
+  for each of them, not more often than every three minutes. With nothing to work on, wait
+  about three minutes between checks with whatever your agent offers: a shell `sleep 180`, a
+  background command, or a watch that ends on a condition. Where one way is refused, use
+  another; when a wait ends sooner, repeat it. Do not check more often instead.
 - **Arrived** is `status: completed` and a report that can be read: fetch its first 3,000
   bytes with `get_audit_report`, which is the survey as well, and its second part when the
   score or the commit has not appeared ("The survey"). While that answers
@@ -401,16 +406,18 @@ order of step 5 holds only inside a round. Without a share, the first long repor
 them all, and the other reports the user confirmed are never opened. So before a round
 verifies anything, set its share: the verifications left, divided by the reports still to
 come — this one, the others that are readable and unread, and those of runs still going —
-rounded up.
+rounded up. The first round, on what memory holds, counts as one report in this division.
 
 - Inside the share the order is that of step 5. One finding taken through step 5 is one
   verification: a new one, a record verified again, duplicates from several reports merged
   into one, or findings of one report that share one cause and one fix, verified together
   with one proof. What step 4 drops costs none.
-- The round's Critical and High findings go on after the share is spent, as long as one
-  verification stays for each report still to come after this one: a High here is not left
-  for a later report's lesser findings, and every report the run waits for still gets its
-  round. Those left unverified here wait for the end of the last round, as below.
+- The round's Critical and High findings, by their own label (SKILL.md, "The scale"), go on
+  after the share is spent, as long as one verification stays for each report still to come
+  after this one: a High here is not left for a later report's lesser findings, and every
+  report the run waits for still gets its round. Those left unverified here wait for the end
+  of the last round, as below. A label taken from a recommendation or a checklist item does
+  not do this: such a finding is verified inside the share or at the end.
 - What the round did not reach gets `unchecked` records. When the round of the last report is
   over, the verifications still left go to those records, by level and then by severity,
   across all the reports.
@@ -545,7 +552,8 @@ an Enji Guard finding, and it is marked the same way everywhere:
   place of a report link.
 
 Everything else the check prints is three counts in that header line — how many the report
-already has, how many memory has a record for, and how many are new to both. They do not
+already has, how many memory has a record for, and how many are new to both. Count advisories
+by their ID (GHSA or CVE), each once however many packages carry it. They do not
 make the report stale by themselves: the next run decides by "How fresh a report is".
 
 ## GUARD.md
