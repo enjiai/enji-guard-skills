@@ -42,18 +42,16 @@ Three ideas carry the whole skill:
 
 Before step 0 of every run read the five reference files in full:
 
-- [references/enji-guard.md](references/enji-guard.md) — finding the repository in Enji Guard,
-  the seven MCP tools, which audits a repository needs and their documentation pages, how
-  fresh a report is, the launch list, starting audits, reading a report, `GUARD.md`.
+- [references/enji-guard.md](references/enji-guard.md) — finding the repository, the seven MCP
+  tools, which audits are needed, freshness, launching, waiting, reading a report, `GUARD.md`.
 - [references/messages.md](references/messages.md) — the two messages the user reads: the
   confirmation of step 2 and the report that ends the run.
 - [references/memory.md](references/memory.md) — memory between runs: where it lives, its
   format, finding keys, statuses, decisions, a branch that was not pushed.
 - [references/repository.md](references/repository.md) — where the pull request goes, which
   checks to run, the size of a dependency update, migrations, the second tier.
-- [references/pull-request.md](references/pull-request.md) — push access, CI and automation
-  files, pull requests of earlier runs, opening and describing the pull request, its first CI
-  result, marking a draft ready, merging on the user's word, following up on reviews.
+- [references/pull-request.md](references/pull-request.md) — push access, CI files, earlier pull
+  requests, opening and describing one, its first CI result, drafts, merging, reviews.
 
 Tool names here are short, such as `list_audits`. Your agent may show a prefix, as in
 `mcp__enji-guard__list_audits`; if the tools are not loaded yet, look them up by the server
@@ -259,8 +257,9 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
    already holds — earlier fixes, `ready` records, records never verified — then one readable
    report at a time (enji-guard.md, "Which report next"). Between rounds check the runs still
    going and survey what arrived. With nothing to work on, wait, at most 20 minutes for every
-   run waited for (enji-guard.md, "Waiting for audits"); then name the audits still running in
-   the report and in memory, finish what is in hand and go to step 10.
+   run waited for and not once no verification is left (enji-guard.md, "Waiting for audits");
+   then name the audits still running in the report and in memory, finish what is in hand and
+   go to step 10.
 4. **Read the round's report in full**, five reports per run unless the user asks for more.
    Per finding note the title, Enji Guard's severity, the files in its evidence and where it
    was seen (enji-guard.md, "Reading a report"), and match it to a memory record by key

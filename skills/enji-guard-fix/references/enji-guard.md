@@ -336,7 +336,8 @@ audits started together ran side by side.
   between checks with a shell command, such as `sleep 180`; when your tool calls end sooner,
   repeat them.
 - **Arrived** is `status: completed` and a report that can be read: fetch its first 3,000
-  bytes with `get_audit_report`, which is the survey as well. While that answers
+  bytes with `get_audit_report`, which is the survey as well, and its second part when the
+  score or the commit has not appeared ("The survey"). While that answers
   `report_status: pending`, the report is still being stored: keep checking.
 - **`failed`** is final. The audit is not started a second time in this run: say so in the
   report. The same goes for a run that is merely slow.
@@ -345,6 +346,8 @@ audits started together ran side by side.
   last launch, or from the start of step 3 when nothing was started, and the user can name
   another time in the confirmation. The limit bounds the waiting, not the work: a report in
   hand is finished after it.
+- **No verification left** ends the wait as the time running out does: a report that
+  arrives after that could only be surveyed, and the next run takes it as it is.
 - **When the time is up**, check once more. A report that has arrived is taken like any
   other. For every run still going, write its `task_id` into `pending` of its audit record
   and say in the report which audits are still running and since when. They are not waited
@@ -353,8 +356,10 @@ audits started together ran side by side.
 - **Nothing to work on when the time is up** — no report readable and nothing in memory:
   the run ends with its report and its memory.
 
-Note for each run when it was started, when its report arrived and when its round began:
-the report gives these times.
+The report gives for each run when it was started, when its report arrived and when its
+round began. Enji Guard keeps the first two (`get_audit` gives `created_at` and
+`completed_at`), so read them again when the report is written; note only when each round
+began.
 
 ## Which report next
 
@@ -374,7 +379,10 @@ calls to other services — judged by the subject you worked out for the audit, 
 list of names; then red scores, yellow, green, unscored, the lowest score first.
 
 Five reports in full per run unless the user asks for more: each report read in full leaves
-less room to check code. Name the unread ones in the run report. Base diagnostics is
+less room to check code. Of the five, one place is held for each launch of this run whose
+report has not been read yet, so a report of the third group is read in full only in a place
+no launch holds. A launch that was refused or failed, or that is still running when the wait
+ends, gives its place back. Name the unread reports in the run report. Base diagnostics is
 orientation: its survey is enough and does not count.
 
 Before any report of this run is readable there is still work: what memory already holds
@@ -390,10 +398,13 @@ come — this one, the others that are readable and unread, and those of runs st
 rounded up.
 
 - Inside the share the order is that of step 5. One finding taken through step 5 is one
-  verification: a new one, a record verified again, or duplicates from several reports
-  merged into one. What step 4 drops costs none.
-- The round's Critical and High findings are verified beyond the share too, while any
-  verification is left: they are never left unverified for the sake of a later report.
+  verification: a new one, a record verified again, duplicates from several reports merged
+  into one, or findings of one report that share one cause and one fix, verified together
+  with one proof. What step 4 drops costs none.
+- The round's Critical and High findings go on after the share is spent, as long as one
+  verification stays for each report still to come after this one: a High here is not left
+  for a later report's lesser findings, and every report the run waits for still gets its
+  round. Those left unverified here wait for the end of the last round, as below.
 - What the round did not reach gets `unchecked` records. When the round of the last report is
   over, the verifications still left go to those records, by level and then by severity,
   across all the reports.
