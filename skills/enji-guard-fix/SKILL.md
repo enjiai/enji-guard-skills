@@ -18,7 +18,7 @@ compatibility: >-
   Needs git, a repository connected to an Enji Guard project, and the
   Enji Guard MCP server (https://guard.enji.ai/mcp) connected in the agent.
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Fix Enji Guard findings
