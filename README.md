@@ -347,7 +347,9 @@ the first run the confirmation says where the file will be kept, with a recommen
 can change that in your answer:
 
 - **Shared** — tracked in the repository. Every change to it goes through the same pull
-  request as the fixes, so teammates and scheduled runs see the same memory.
+  request as the fixes, so teammates and scheduled runs see the same memory. Where a formatter
+  that your checks run covers JSON, the pull request that first adds the file also adds it to
+  that formatter's ignore list, so the file keeps its one-record-per-line layout.
 - **Private** — untracked and hidden by `.enji-guard/.gitignore`. It stays in your clone.
   Choose it for a public repository: the file names weaknesses that are not fixed yet. With
   private memory the pull request also says nothing about findings it does not fix.
