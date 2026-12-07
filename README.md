@@ -81,7 +81,7 @@ The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone 
 `main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --branch v0.2.1 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.2.2 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |
