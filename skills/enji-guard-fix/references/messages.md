@@ -32,16 +32,16 @@ In this order:
    those that need a word: "three of them are stale and are not started again in this run".
    No table, and no row per report: the report of the run lists them.
 3. **Audits to start.** The launch list of step 1 as a short table of three columns: the audit
-   by its title in the catalog's own language, without the "Run" and "audit" that
-   Enji Guard's titles carry, "start" or "start again", and its reason from enji-guard.md,
-   "The launch list": one line, about 90 characters at most, and fewer when the title is long. Under it one line: the cost, the
-   limit and the wait. The cost is given exactly as Enji Guard states it for this account
-   (enji-guard.md, "Starting an audit", has the wording for each billing mode): one phrase
-   when every launch costs the same, such as "no per-run price on this account"; otherwise a
-   fourth column with the cost of each and the total in credits in the line. The wait is the
-   limit of enji-guard.md, "Waiting for audits", and the line says that work starts with the
-   first report that is ready. Nothing to start: one line that says so and why, in place of
-   the table.
+   by its title in the catalog's own language, without the "Run" and "audit" that Enji Guard's
+   titles carry, "start" or "start again", and its reason from enji-guard.md, "The launch
+   list": one line, about 90 characters at most, and fewer when the title is long. Under it one
+   line: the cost, the limit and the wait. The cost is given exactly as Enji Guard states it
+   for this account (enji-guard.md, "Starting an audit", has the wording for each billing
+   mode): one phrase when every launch costs the same, such as "no per-run price on this
+   account"; otherwise a fourth column with the cost of each and the total in credits in the
+   line. The wait is the limit of enji-guard.md, "Waiting for audits", and the line says that
+   work starts with the first report that is ready. Nothing to start: one line that says so and
+   why, in place of the table.
 4. **Not in this run.** One line: how many needed audits the limit left out, what they cost
    together as Enji Guard states it, and that "all" or a number takes them. In the same
    line, as counts: audits this repository does not need, audits you could not place, a run

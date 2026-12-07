@@ -387,8 +387,9 @@ Five reports in full per run unless the user asks for more: each report read in 
 less room to check code. Of the five, one place is held for each launch of this run whose
 report has not been read yet and will not be read outside the limit (point 1), so a report of
 the third group is read in full only in a place no launch holds. A launch that was refused or
-failed, or that is still running when the wait ends, gives its place back. Name the unread reports in the run report. Base diagnostics is
-orientation: its survey is enough and does not count.
+failed, or that is still running when the wait ends, gives its place back. Name the unread
+reports in the run report. Base diagnostics is orientation: its survey is enough and does not
+count.
 
 Before any report of this run is readable there is still work: what memory already holds
 (SKILL.md, step 3). That is the first round.
