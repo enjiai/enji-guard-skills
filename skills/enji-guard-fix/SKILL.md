@@ -246,8 +246,8 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
 
 ## Step 3. Start the audits and work report by report
 
-1. **Record the answer.** Write private memory now (memory.md, "Where memory lives") and
-   apply the user's answers to open decisions (memory.md, "Decisions").
+1. **Record the answer.** Apply the user's answers to open decisions (memory.md, "Decisions"):
+   private memory is written now, shared memory with its first commit (memory.md, "Where memory lives").
 2. **Working copy.** Create `$(dirname "$(git rev-parse --show-toplevel)")/<repository>-enji-guard-fix-<run ID>`
    (or under `${TMPDIR:-/tmp}` when that parent directory is not writable) with
    `git worktree add <path> origin/<base>`, set it up the way the repository's rules say, do all work there, and
@@ -459,10 +459,11 @@ do not grow the batch, and rebuild only what is not pushed yet. If a batch empti
 push, delete its branch; with no batch left, continue at step 10.
 
 Nobody is asked before the push: pull-request.md, "Before the push", settles what a person would
-have been asked. Shared memory goes on the branch as the last commit of every push, on the first
-branch only when the run has several: the batch's findings are `fixed` and their `fix` is the branch
-name. If the confirmation said the account may not push, nothing is pushed: the fixes are recorded
-as `ready` with the branch in `fix` (memory.md, "A branch kept local"); continue at step 10.
+have been asked. Shared memory goes on the branch as the last commit of every push, a new commit
+each time and never a rewritten one, on the first branch only when the run has several: the batch's
+findings are `fixed` and their `fix` is the branch name. If the confirmation said the account may not
+push, nothing is pushed: the fixes are `ready` with the branch in `fix` (memory.md, "A branch kept
+local"); continue at step 10.
 
 ## Step 9. Pull request
 

@@ -71,7 +71,9 @@ in the words to use when the user asks what they mean:
 
 Recommend 2 for a public repository, because of the unfixed weaknesses, and for a user who
 works alone. Recommend 1 for a private repository that several people or a scheduled run will
-use. Take the visibility from the host (`gh repo view --json visibility`); unknown: 2.
+use. Several people means two or more authors of `origin/<base>` in the last 90 days, bots left
+out (`git shortlog -sne --since=90.days origin/<base>`). Take the visibility from the host
+(`gh repo view --json visibility`); unknown: 2.
 
 ### Shared memory in a public repository
 
@@ -109,6 +111,11 @@ not reformat each other's work:
 - the keys of a record follow the order of the tables below, with no spaces after `:` or `,`
   outside strings;
 - a value that is absent is `null` or `[]`; keys are never left out.
+
+With shared memory, a formatter or linter that the repository's checks run over JSON files
+can rewrite or reject this layout. When one covers the file, the commit that first adds the
+file also adds it to that tool's ignore list, and the pull request says so: that entry is the
+only other path a memory commit changes.
 
 ```json
 {"version":1,"run":"2026-12-01T0905Z-4f2a9c1e",
