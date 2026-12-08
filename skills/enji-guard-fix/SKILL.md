@@ -170,11 +170,11 @@ be A or E is A until step 5 shows otherwise, so step 4 does not drop it unread.
 **Critical and High are never dropped quietly.** Enji Guard's severity does not set the level, but
 these findings weigh most on the audit's score. Each one ends the run with an outcome the user can
 read by its title: fixed, refuted, hygiene, parked or noise with the reason, on the decision list,
-could not verify, already tracked elsewhere, or not reached this run. That holds whatever the layout
-of the report: a finding takes the highest label any part of its report gives it (enji-guard.md,
-"Reading a report"). Where its own label is lower than one taken from its recommendation or a
-checklist item, the higher keeps it in step 4 and in the order of step 5; only its own label takes
-it past a round's share of the verifications or counts in step 6.
+could not verify, already tracked elsewhere, level E by its own label, or not reached this run. In
+any layout, a finding takes the highest label any part of its report gives it (enji-guard.md,
+"Reading a report"). Where its own label is below one taken from its recommendation or a checklist
+item, the higher orders it in step 5 and has it named by title; only its own label spares a level E
+finding step 4's drop, takes it past a round's share or counts in step 6.
 
 ## Step 0. Start
 
@@ -209,13 +209,12 @@ Steps 0 and 1 only read. A stop in them is one line: why, and what the user shou
    cost for this account. Never hard-code audit types, the catalog changes.
 2. **Latest reports.** For every audit in the catalog, the run history and memory, find the latest
    finished run with a readable report and any run still going (enji-guard.md, "Which runs to read").
-3. **Survey.** For each latest report that memory has not met, fetch only its first 3,000
-   bytes and note the score, the audited branch and commit, and whether a Critical or High
-   label shows (enji-guard.md, "The survey"). If the reports were taken from another branch,
-   that branch is the base: fetch `origin/<base>` and repeat steps 0.1–0.2, 0.4 and 0.5
-   (enji-guard.md, "The audited branch"). If reports disagree, take the branch of the newest
-   and say so in the confirmation; `auto` stops. Still no memory once the base is certain: a
-   first run. `auto` stops, `dry` goes on without, the default mode puts the choice in the confirmation.
+3. **Survey.** For each latest report that memory has not met, fetch only its first 3,000 bytes and
+   note the score, the audited branch and commit, and whether a Critical or High label shows
+   (enji-guard.md, "The survey"). If the reports were taken from another branch, that branch is the
+   base (enji-guard.md, "The audited branch"). If reports disagree, take the branch of the newest
+   and say so in the confirmation; `auto` stops. Still no memory once the base is certain: a first
+   run. `auto` stops, `dry` goes on without, the default mode puts the choice in the confirmation.
 4. **Which audits this repository needs.** Decide for every audit of the catalog from what
    the Enji Guard documentation says the audit examines and from facts of this repository,
    never from a name alone (enji-guard.md, "Which audits this repository needs").
@@ -239,10 +238,9 @@ is nothing to start: the yes then comes before any change to the code.
   change adds a launch whose cost the user has not seen, or changes the project or the base.
 - **A no** ends the run. Nothing has been written, so there is nothing to undo.
 
-The answer is the last thing the run asks. From here on, every choice that would have been a
-question is made by the rules of this skill or becomes an entry of the decision list, shown in
-the report and, with shared memory, in the pull request. The yes covers the confirmed launches, the
-worktree, memory, and a branch and a pull request for each batch: nothing a fixed limit forbids.
+The answer is the last thing the run asks: from then on, a choice that would have been a question is
+made by these rules or becomes an entry of the decision list. The yes covers the confirmed launches,
+the worktree, memory, and a branch and a pull request per batch: nothing a fixed limit forbids.
 
 ## Step 3. Start the audits and work report by report
 
@@ -272,12 +270,10 @@ worktree, memory, and a branch and a pull request for each batch: nothing a fixe
 
 Cheap, by text, before any code is read.
 
-**Earlier fixes first** (memory.md, "Earlier fixes", has the commands). For each `fixed` or
-`resolved` record look for a revert of its fix first. A revert is the user's "no": the record
-is `declined`, the revert is named in `note`, and no re-run is offered. A fix in a pull request
-still open was seen by no report: its record stays `fixed`, never verified or planned again while
-it waits. For the other `fixed` records: a report has seen a fix when its audited commit contains
-the commit in `fix` or, when `fix` holds no commit of the base, the latest change to its `files`.
+**Earlier fixes first** (memory.md, "Earlier fixes", has the tests). A reverted fix of a `fixed`
+or `resolved` record is the user's "no": the record is `declined`, the revert named in `note`, and
+no re-run is offered. A fix still in an open pull request stays `fixed`, neither verified nor
+planned while it waits. For the other `fixed` records, find a report that has seen the fix:
 
 - No such report yet — leave the record; step 1 of a later run starts that audit again.
 - Such a report no longer has the finding — `resolved`.
@@ -292,7 +288,7 @@ the commit in `fix` or, when `fix` holds no commit of the base, the latest chang
 | has a record that already carries a verdict — every status except `ready` and `fixed`, and `unchecked` only when `reviewed` is set — and its `files` have not changed since `reviewed` (`git log --oneline <reviewed>..origin/<base> -- <files>` prints nothing) | its record as it is |
 | is covered by guidance added to `GUARD.md` after the audited commit (`git log <audited commit>..origin/<base> -- <guidance file>` prints something), and is not rated Critical or High: for those the guidance is evidence in step 5, attempt 4 | `declined`, the guidance quoted in `note` |
 | is covered by an open issue or pull request (search by file and mechanism with the host's CLI; without one, say this was not checked) | `unchecked`, the link in `fix`, `reviewed` left empty so the next run looks again |
-| is level E and not rated Critical or High; a finding that no part of its report rates counts as below High, unless that report leaves a Critical or High unaccounted for (enji-guard.md, "Reading a report") | no record: it is counted, and the second tier may take it from its report |
+| is level E and not Critical or High by its own label ("The scale"); a finding that no part of its report rates counts as below High, unless that report leaves a Critical or High unaccounted for (enji-guard.md, "Reading a report") | no new record: it is counted, a record it already has keeps its status and gains this sighting in `seen`, and the second tier may take it from its report |
 
 The rows apply from the top, and the first that fits decides. "Covered" means every place the
 finding names; otherwise only the part no issue tracks goes on, and `note` names the issue and
@@ -344,10 +340,11 @@ All five refutation attempts, every time:
 4. **Is it intended, and does its premise hold?** `GUARD.md`, decision records, contracts, agent
    instruction files, a comment next to the code. This refutes only when the owners wrote the intent
    down with its reason, and only the part that reason covers. Behaviour that is merely documented
-   or pinned by a test, or a record that gives no reason, leaves the finding standing: its fix
-   changes behaviour, and gate 2 sends it to the decision list. A finding can also rest on a fact
-   about the project: one about readiness for publication presumes the repository is or will be
-   public, so ask the host (`gh repo view --json visibility`).
+   or pinned by a test, or a record that gives no reason, leaves the finding standing. A fix that
+   changes that behaviour fails gate 2 and goes to the decision list; one that leaves it as it is,
+   the test unchanged and passing, goes through the gates like any other. A finding can also rest on
+   a fact about the project: one about readiness for publication presumes the repository is or will
+   be public, so ask the host (`gh repo view --json visibility`).
 5. **Was it fixed after the audit?** `git log <audited commit>..origin/<base> -- <files>`.
 
 Write the outcome into `proof`, on one line: the proof, then the five attempts, numbered.
@@ -380,7 +377,8 @@ The gates do not ban topics. They select what is small and reversible.
 - There is a scenario that fails on the old behaviour and passes on the new: for a gap, the command
   that showed the gap; for a dependency update, the advisory check before and after; for a defect, a
   check that stays in the repository, committed with the fix or already there, never a throwaway one.
-  If this repository gives no way to write one, the gate fails.
+  If this repository gives no way to write one, the gate fails. A check that matches source text
+  runs none of it: what it only matches is not covered, so its record is split (step 7).
 - Public interfaces do not change, or only gain: what was built against the old one keeps working.
 - Rollback is a single revert, and no stored data is rewritten.
 - A schema migration only if it is additive, cheap and timed on a copy with production-like
@@ -392,8 +390,10 @@ procedures as before, and no existing test has to change. Documentation that is 
 what the code already does passes, as a fix or as part of one: nobody's work changes. Where
 the documentation is a promise the code breaks, which of the two is right is a decision.
 
-**Gate 3 — someone feels it.** A level from A to D and one sentence that names who feels it, on
-a path that is really used. "Someone might" is not an answer.
+**Gate 3 — someone feels it.** A level from A to D and one sentence that names who feels it, on a
+path that is really used. "Someone might" is not an answer. A path that runs only behind a flag or
+setting that is off in production is not used yet: whatever its label, a finding there is `parked`,
+with that setting's file in `files`, and one of level A or B needs a decision.
 
 The outcome for every proven finding:
 

@@ -471,8 +471,8 @@ For each one:
   `null`, which counts as below Low. When the highest label is not the finding's own — its
   line says Medium and its recommendation is rated High — keep both and show both wherever
   the finding appears, as "Medium; High by the priority of its recommendation". The higher
-  label decides what is never dropped quietly, step 6 judges the finding by its own label
-  (SKILL.md, "The scale"), and the user sees where each came from.
+  label decides what is never dropped quietly; the drop of level E in step 4 and the gates of
+  step 6 go by its own label (SKILL.md, "The scale"), and the user sees where each came from.
 - The ID is the report's own, from a heading or from inside a cell; without one use
   `row-<n>`, numbering the report's findings from one in the order they appear, across its
   tables and lists.
