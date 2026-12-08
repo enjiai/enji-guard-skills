@@ -292,11 +292,11 @@ confirmation counts the needed audits beyond the limit and states what they cost
 is not remembered.
 
 Five launches would hold every place of "Which report next", and a report taken as it is
-would then stay unread run after run. So when memory began this run with a report as an
-audit's `latest` that is not in its `reports`, one place is kept for the first such report in
-that section's order, and the list holds at most four launches that need a place; a restart
-read outside the limit needs none. The line under the launch table names that report. A
-number of launches or reports that the user names overrides this.
+could then stay unread run after run. So when an earlier run already met a latest report
+and left it unread — memory has it as the audit's `latest` and not in its `reports` — one
+place is kept for the first such report in that section's order, and at most four launches
+may need a place; a restart read outside the limit needs none. The line under the launch
+table names that report. A number of launches or reports that the user names overrides this.
 
 A stale report whose restart did not make the list is still read in this run, and the
 message and the report call it stale: its findings are checked against today's code like any
