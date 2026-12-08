@@ -159,7 +159,9 @@ Never on the launch list, whatever the verdict:
 Keep the verdict and its reason in the audit's memory record (`applies`, `why`): the subject
 in your phrase, then the fact that decided and, where a search decided it, that search and what
 it printed, such as `git ls-files '*.sql'` printing nothing, so that the next run repeats
-exactly that search. Your own verdict is checked again in every run: it is the same cheap
+exactly that search. A `why` that holds no search, as older versions of this skill wrote it,
+gets one now: choose the search, run it, and rewrite the line with it and what it printed.
+Your own verdict is checked again in every run: it is the same cheap
 search, and a repository gains a database or a frontend. The user's verdict stands until the
 user changes it: an audit they said the repository does not need is not put on the list again,
 and one they added stays.
@@ -222,8 +224,9 @@ A report that is behind is stale — old and probably no longer true of the code
 least one of these holds:
 
 1. **A fix has landed.** A finding of this audit has a `fixed` record whose fix is on the
-   base branch and not in the audited commit (memory.md, "Earlier fixes"). Only a new report
-   shows whether the fix worked.
+   base branch and not in the audited commit (memory.md, "Earlier fixes"). A `fix` that names
+   the branch of a merged pull request counts as its merge commit (pull-request.md, "Pull
+   requests of earlier runs"). Only a new report shows whether the fix worked.
 2. **Its ground has moved.** Compare `git diff --name-only <audited commit>..origin/<base>`
    with the files this audit looks at:
    - the files its findings name — the `files` of the records this report is `seen` in.
@@ -287,6 +290,13 @@ and the most a plain yes can spend is five launches whose cost the user has just
 confirmation counts the needed audits beyond the limit and states what they cost together;
 "all" or a number takes them. The limit is stated again in every run: a number raised once
 is not remembered.
+
+Five launches would hold every place of "Which report next", and a report taken as it is
+could then stay unread run after run. So when an earlier run already met a latest report
+and left it unread — memory has it as the audit's `latest` and not in its `reports` — one
+place is kept for the first such report in that section's order, and at most four launches
+may need a place; a restart read outside the limit needs none. The line under the launch
+table names that report. A number of launches or reports that the user names overrides this.
 
 A stale report whose restart did not make the list is still read in this run, and the
 message and the report call it stale: its findings are checked against today's code like any
@@ -391,7 +401,8 @@ list of names; then red scores, yellow, green, unscored, the lowest score first.
 Five reports in full per run unless the user asks for more: each report read in full leaves
 less room to check code. Of the five, one place is held for each launch of this run whose
 report has not been read yet and will not be read outside the limit (point 1), so a report of
-the third group is read in full only in a place no launch holds. A launch that was refused or
+the third group is read in full only in a place no launch holds, such as the one "The launch
+list" keeps for a report that earlier runs left unread. A launch that was refused or
 failed, or that is still running when the wait ends, gives its place back. Name the unread
 reports in the run report. Base diagnostics is orientation: its survey is enough and does not
 count.
@@ -430,7 +441,10 @@ rounded up. The first round, on what memory holds, counts as one report in this 
 For a full read, call `get_audit_report` from the start (without `cursor`) with the run's
 `task_id` and a `limit` of 32,000, and continue with `next_cursor` and the same `limit` until
 `has_more` is false. Reading is free, and changing `limit` on a cursor from the 3,000-byte
-survey breaks the unchanged-inputs rule of cursors.
+survey breaks the unchanged-inputs rule of cursors. A full read may stop earlier once every
+finding the summary counts, the improvement checklist and the scope and limitations are
+behind, and the next part opens with criteria ratings or the score calculation, which only
+rate findings already read. Without such a count in the summary, read to the end.
 
 A report is Markdown, in English or, when that is the language set in Enji Guard, in Russian:
 headings and labels are then translated, so match them by position and meaning and record
@@ -471,8 +485,8 @@ For each one:
   `null`, which counts as below Low. When the highest label is not the finding's own — its
   line says Medium and its recommendation is rated High — keep both and show both wherever
   the finding appears, as "Medium; High by the priority of its recommendation". The higher
-  label decides what is never dropped quietly, step 6 judges the finding by its own label
-  (SKILL.md, "The scale"), and the user sees where each came from.
+  label decides what is never dropped quietly; the drop of level E in step 4 and the gates of
+  step 6 go by its own label (SKILL.md, "The scale"), and the user sees where each came from.
 - The ID is the report's own, from a heading or from inside a cell; without one use
   `row-<n>`, numbering the report's findings from one in the order they appear, across its
   tables and lists.
@@ -510,8 +524,8 @@ In every layout:
 - Base diagnostics (recon) has no score and no findings to fix. It maps the repository:
   orientation, not a result.
 - Everything outside the findings — criteria ratings, score calculation, comparison with the
-  previous audit — explains them. Where a low criterion rating lowers a score, mention it to
-  the user after the header of the run report; do not fix it as a finding.
+  previous audit — explains them. Where a low criterion rating that you read lowers a score,
+  mention it to the user after the header of the run report; do not fix it as a finding.
 - Read the scope and limitations. What the audit could not see was not checked.
 - Evidence can contain sensitive values. Do not copy them anywhere.
 - `report_url` of the run opens the same report in the Enji Guard app. Give it to the user
@@ -552,7 +566,9 @@ an Enji Guard finding, and it is marked the same way everywhere:
   place of a report link.
 
 Everything else the check prints is three counts in that header line — how many the report
-already has, how many memory has a record for, and how many are new to both. Count advisories
+already has, how many memory has a record for, and how many are new to both. When the report
+was read in an earlier run and no candidate above made you fetch it again, do not fetch it for
+these counts: give how many memory has a record for and how many it has not. Count advisories
 by their ID (GHSA or CVE), each once however many packages carry it. They do not
 make the report stale by themselves: the next run decides by "How fresh a report is".
 

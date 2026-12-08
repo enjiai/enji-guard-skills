@@ -89,8 +89,8 @@ A fix that changes such a file, in any part, never rides in a general batch:
 - **Named by the user, never assumed.** The run that finds such a fix does not ship it: by
   then the confirmation is behind it, and that message could not show a fix nobody had
   found yet. The record stays `ready`, is passed over when the batch is chosen, and is an
-  entry of the decision list in the report, with its files and its plan. The confirmation
-  of a later run offers it under "Only if you name it", again with the files and the plan.
+  entry of the decision list in the report, with the files its plan changes and the plan. The
+  confirmation of a later run offers it under "Only if you name it", again with both.
   A plain yes does not cover it. Named in the answer, it is that run's whole batch, in
   place of the general one, because one run opens one pull request; the general batch waits
   for the run after. The user can also say that they do it themselves (memory.md,
@@ -148,10 +148,12 @@ settled here, and the report says in a line each how it was settled:
   open the pull request and say in the description that it has none. Do not create the
   issue.
 - **AI authorship lines.** See "Opening it": the rules, then the history.
-- **The author of the commits.** Step 0 compared the configured author and the confirmation
-  named a mismatch ("Push access"). Now compare `git log -1 --format='%an <%ae>'` on the
-  branch with the signed-in host account the same way, and say in one line when they do not
-  match or could not be compared. Do not change git configuration.
+- **The author of the commits.** Every commit of the branch should carry the author the run
+  meant to use: the one the answer named, or else the configured one. List them with
+  `git log --format='%an <%ae>' origin/<target>..HEAD`, compare that author with the
+  signed-in host account as step 0 did ("Push access"), and say in one line when a commit
+  carries another author, or the author does not match the account or could not be compared.
+  Do not change git configuration.
 - **What leaves the machine.** The branch and the target were in the confirmation. Draft or
   ready, and the title, are in the report.
 
