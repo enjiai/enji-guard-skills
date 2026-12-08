@@ -49,7 +49,7 @@ In this order:
    together as Enji Guard states it, and that "all" or a number takes them. In the same line,
    as counts: audits this repository does not need, audits you could not place, a run already
    going that will be waited for. Titles and reasons are under "details". Base diagnostics,
-   which is never started, is counted nowhere.
+   which is never started, is counted nowhere in the message: not here and not in point 2.
 5. **What a yes sets off.** Two or three lines, in your own words in the user's language:
    start these audits; as each report is ready, check its findings against the code and
    fix a small batch that is easy to undo; push the branch and open one pull request
@@ -67,10 +67,13 @@ In this order:
    <date>; say "no merge" to skip it this time". That clause stays in the message itself
    and is never folded: a yes to this message is then a yes to the merge. Where the
    repository's rules say that a merge into the target deploys, the paragraph says so,
-   whether or not merging is offered.
+   whether or not merging is offered. Where no CI runs on pull requests either, it says who
+   merges and that nothing checks the pull request first: "I merge nothing; your merge into
+   `<target>` deploys, and no CI runs on the pull request before it".
 6. **The folded line.** "<N> more settings, <M> decisions waiting and <K> other offers: say
    "details"." It counts the settings a yes accepts that apply (the first table below), the
-   open decisions, and the other offers that a plain yes does not cover (the second table).
+   open decisions, and the other offers that a plain yes does not cover (the second table,
+   less its row of open decisions, which M counts).
    A part with nothing to count is left out; nothing applies: no line.
 7. **The question.** One line: "Yes, a changed list, or no?"
 
@@ -113,7 +116,7 @@ message itself, so the folded line does not count them again.
 | more launches than the limit | needed audits were left out: "all", or a number |
 | an audit you could not place, or one judged not needed | whenever the user wants it: by title |
 | open decisions | memory holds `needs-human` records without a `fix`: the count, and the first three by title with your recommendation; answers are taken as memory.md, "Decisions", says |
-| a fix that changes a CI or automation file | memory holds one that is `ready`: its title, the files and its plan in two lines; named, it is this run's whole batch in place of the general one (pull-request.md, "CI and automation files") |
+| a fix that changes a CI or automation file | memory holds one that is `ready`: its title, the files its plan changes (not every path of the record's `files`) and its plan in two lines; named, it is this run's whole batch in place of the general one (pull-request.md, "CI and automation files") |
 | a small fix for a finding rated Critical or High whose harm was refuted | memory holds one on offer |
 | a sentence for `GUARD.md` | one is waiting for approval: the exact words (enji-guard.md, "GUARD.md") |
 | low-risk cleanups | always, in five words: taken only when nothing more important is ready (repository.md, "Second tier") |
