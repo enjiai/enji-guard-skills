@@ -37,7 +37,8 @@ In this order:
    by its title in the catalog's own language, without the "Run" and "audit" that Enji Guard's
    titles carry, "start" or "start again", and its reason from enji-guard.md, "The launch
    list", short enough that the row, title and reason together, stays under about 110
-   characters. Under it one line: the cost, the limit and the wait. The cost is given exactly
+   characters. Under it one line: the cost, the limit and the wait, and a report that keeps a
+   place in the limit (enji-guard.md, "The launch list"). The cost is given exactly
    as Enji Guard states it for this account (enji-guard.md, "Starting an audit", has the
    wording for each billing mode): one phrase when every launch costs the same, such as "no
    per-run price on this account"; otherwise a fourth column with the cost of each and the
