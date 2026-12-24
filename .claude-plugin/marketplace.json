@@ -1,0 +1,17 @@
+{
+  "name": "enji-guard-skills",
+  "owner": {
+    "name": "The Enji Guard Authors",
+    "url": "https://guard.enji.ai/"
+  },
+  "metadata": {
+    "description": "Agent skills for Enji Guard"
+  },
+  "plugins": [
+    {
+      "name": "enji-guard",
+      "source": "./",
+      "description": "Turn Enji Guard audit findings into reviewed fixes in your own repository. Bundles the enji-guard-fix skill and the Enji Guard MCP server."
+    }
+  ]
+}

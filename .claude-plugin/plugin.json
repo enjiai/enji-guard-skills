@@ -1,0 +1,26 @@
+{
+  "name": "enji-guard",
+  "description": "Turn Enji Guard audit findings into reviewed fixes in your own repository. Bundles the enji-guard-fix skill and the Enji Guard MCP server.",
+  "version": "0.2.4",
+  "author": {
+    "name": "The Enji Guard Authors",
+    "url": "https://guard.enji.ai/"
+  },
+  "homepage": "https://guard.enji.ai/docs/getting-started/enji-guard-fix-skill/",
+  "repository": "https://github.com/enjiai/enji-guard-skills",
+  "license": "MIT",
+  "keywords": [
+    "code-audit",
+    "security",
+    "code-review",
+    "mcp",
+    "enji-guard"
+  ],
+  "privacyPolicyUrl": "https://guard.enji.ai/privacy/",
+  "mcpServers": {
+    "enji-guard": {
+      "type": "http",
+      "url": "https://guard.enji.ai/mcp"
+    }
+  }
+}
