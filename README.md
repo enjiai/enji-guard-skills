@@ -76,6 +76,25 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
 
 ## Install
 
+### Claude Code: as a plugin
+
+The repository is a Claude Code plugin that bundles the skill and the connection to the
+Enji Guard MCP server, so this one install replaces both the copy below and the
+`claude mcp add` step above:
+
+```bash
+claude plugin marketplace add enjiai/enji-guard-skills
+claude plugin install enji-guard@enji-guard-skills
+```
+
+Start a new session, run `/mcp`, pick the `enji-guard` server of the plugin and sign in in the
+browser. The skill is then called `/enji-guard:enji-guard-fix`. The plugin is taken from `main`; update
+it with `claude plugin update enji-guard@enji-guard-skills`. If you had already added
+`enji-guard` with `claude mcp add`, remove one of the two with `claude mcp remove enji-guard`
+or keep the manual server and skip the plugin, so the tools are not listed twice.
+
+### Any agent: copy the folder
+
 The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone a
 [release tag](https://github.com/enjiai/enji-guard-skills/releases) (or omit `--branch` to track
 `main`) and copy that folder into the skills directory of your agent.

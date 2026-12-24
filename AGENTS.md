@@ -16,6 +16,12 @@ Each skill lives in `skills/<skill-name>/`:
 - `agents/openai.yaml` — display metadata (`display_name`, `short_description`, `default_prompt`).
 - `references/*.md` — detailed procedures loaded by `SKILL.md`.
 
+The repository root is also a Claude Code plugin: `.claude-plugin/plugin.json` (the plugin
+`enji-guard`, with the MCP server declared inline) and `.claude-plugin/marketplace.json` (the
+marketplace `enji-guard-skills`, whose only plugin has `source: "./"`). `version` in `plugin.json`
+equals `metadata.version` of `skills/enji-guard-fix/SKILL.md`; bump both in the same pull request.
+`claude plugin validate .` must pass.
+
 Facts about Enji Guard (the `https://guard.enji.ai/mcp` endpoint, the seven MCP tools, billing
 modes, error codes and `GUARD.md` semantics) must match the live documentation at
 `https://guard.enji.ai/docs/`.
