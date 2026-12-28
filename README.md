@@ -93,6 +93,19 @@ it with `claude plugin update enji-guard@enji-guard-skills`. If you had already 
 `enji-guard` with `claude mcp add`, remove one of the two with `claude mcp remove enji-guard`
 or keep the manual server and skip the plugin, so the tools are not listed twice.
 
+### Gemini CLI: as an extension
+
+The repository is also a Gemini CLI extension that bundles the skill and the connection to
+the Enji Guard MCP server:
+
+```bash
+gemini extensions install https://github.com/enjiai/enji-guard-skills
+```
+
+Start a new session, run `/mcp auth enji-guard` and sign in in the browser. Then say "use
+enji-guard-fix and fix the most important findings". The extension is installed from the
+latest release; update it with `gemini extensions update enji-guard`.
+
 ### Any agent: copy the folder
 
 The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone a
@@ -100,7 +113,7 @@ The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone 
 `main`) and copy that folder into the skills directory of your agent.
 
 ```bash
-git clone --branch v0.2.4 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
+git clone --branch v0.2.5 --depth 1 https://github.com/enjiai/enji-guard-skills.git /tmp/enji-guard-skills
 ```
 
 | Agent | For you, in every project | For the team, inside one repository |

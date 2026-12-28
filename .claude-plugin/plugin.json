@@ -1,7 +1,7 @@
 {
   "name": "enji-guard",
   "description": "Turn Enji Guard audit findings into reviewed fixes in your own repository. Bundles the enji-guard-fix skill and the Enji Guard MCP server.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "author": {
     "name": "The Enji Guard Authors",
     "url": "https://guard.enji.ai/"
