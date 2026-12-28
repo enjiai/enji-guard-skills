@@ -22,6 +22,11 @@ marketplace `enji-guard-skills`, whose only plugin has `source: "./"`). `version
 equals `metadata.version` of `skills/enji-guard-fix/SKILL.md`; bump both in the same pull request.
 `claude plugin validate .` must pass.
 
+The repository root is a Cursor plugin as well: `.cursor-plugin/plugin.json` (the plugin
+`enji-guard`, with the MCP server declared inline and the logo in `assets/logo.png`). Cursor
+finds `skills/` on its own. Its `version` equals `metadata.version` too; bump all three
+together.
+
 Facts about Enji Guard (the `https://guard.enji.ai/mcp` endpoint, the seven MCP tools, billing
 modes, error codes and `GUARD.md` semantics) must match the live documentation at
 `https://guard.enji.ai/docs/`.

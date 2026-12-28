@@ -93,6 +93,21 @@ it with `claude plugin update enji-guard@enji-guard-skills`. If you had already 
 `enji-guard` with `claude mcp add`, remove one of the two with `claude mcp remove enji-guard`
 or keep the manual server and skip the plugin, so the tools are not listed twice.
 
+### Cursor: as a plugin
+
+The repository is also a Cursor plugin that bundles the skill and the connection to the
+Enji Guard MCP server, so it replaces both the copy below and the `~/.cursor/mcp.json` entry
+above. Clone the repository into the folder Cursor reads local plugins from and reload the
+window:
+
+```bash
+git clone https://github.com/enjiai/enji-guard-skills.git ~/.cursor/plugins/local/enji-guard
+```
+
+Open Customize, check that the plugin shows the `enji-guard-fix` skill and the `enji-guard`
+MCP server, and follow the sign-in prompt of the server. If you had already added
+`enji-guard` to `~/.cursor/mcp.json`, remove one of the two so the tools are not listed twice.
+
 ### Any agent: copy the folder
 
 The skill is the folder [`skills/enji-guard-fix`](skills/enji-guard-fix). Clone a
