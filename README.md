@@ -57,11 +57,16 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
    {
      "mcpServers": {
        "enji-guard": {
-         "url": "https://guard.enji.ai/mcp"
+         "url": "https://guard.enji.ai/mcp",
+         "auth": {
+           "CLIENT_ID": "https://guard.enji.ai/oauth/cursor.json"
+         }
        }
      }
    }
    ```
+
+   Keep the `auth` block: without it Cursor cannot sign in to Enji Guard.
 
    Check the connection with a free request: "List my Enji Guard projects."
 4. **git**, and a clone whose `origin` is the repository Enji Guard audits, not a fork of it.
@@ -92,6 +97,21 @@ browser. The skill is then called `/enji-guard:enji-guard-fix`. The plugin is ta
 it with `claude plugin update enji-guard@enji-guard-skills`. If you had already added
 `enji-guard` with `claude mcp add`, remove one of the two with `claude mcp remove enji-guard`
 or keep the manual server and skip the plugin, so the tools are not listed twice.
+
+### Cursor: as a plugin
+
+The repository is also a Cursor plugin that bundles the skill and the connection to the
+Enji Guard MCP server, so it replaces both the copy below and the `~/.cursor/mcp.json` entry
+above. Clone the repository into the folder Cursor reads local plugins from and reload the
+window:
+
+```bash
+git clone https://github.com/enjiai/enji-guard-skills.git ~/.cursor/plugins/local/enji-guard
+```
+
+Open Customize, check that the plugin shows the `enji-guard-fix` skill and the `enji-guard`
+MCP server, and follow the sign-in prompt of the server. If you had already added
+`enji-guard` to `~/.cursor/mcp.json`, remove one of the two so the tools are not listed twice.
 
 ### Any agent: copy the folder
 
