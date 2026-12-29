@@ -57,11 +57,16 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
    {
      "mcpServers": {
        "enji-guard": {
-         "url": "https://guard.enji.ai/mcp"
+         "url": "https://guard.enji.ai/mcp",
+         "auth": {
+           "CLIENT_ID": "https://guard.enji.ai/oauth/cursor.json"
+         }
        }
      }
    }
    ```
+
+   Keep the `auth` block: without it Cursor cannot sign in to Enji Guard.
 
    Check the connection with a free request: "List my Enji Guard projects."
 4. **git**, and a clone whose `origin` is the repository Enji Guard audits, not a fork of it.

@@ -12,7 +12,10 @@
   "logo": "assets/logo.png",
   "mcpServers": {
     "enji-guard": {
-      "url": "https://guard.enji.ai/mcp"
+      "url": "https://guard.enji.ai/mcp",
+      "auth": {
+        "CLIENT_ID": "https://guard.enji.ai/oauth/cursor.json"
+      }
     }
   }
 }

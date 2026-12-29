@@ -24,7 +24,9 @@ equals `metadata.version` of `skills/enji-guard-fix/SKILL.md`; bump both in the 
 
 The repository root is a Cursor plugin as well: `.cursor-plugin/plugin.json` (the plugin
 `enji-guard`, with the MCP server declared inline and the logo in `assets/logo.png`). Cursor
-finds `skills/` on its own. Its `version` equals `metadata.version` too; bump all three
+finds `skills/` on its own. The server entry carries `auth.CLIENT_ID`, the address of the
+OAuth client description published at `https://guard.enji.ai/oauth/cursor.json`; without it
+Cursor cannot sign in, so keep it identical in the manifest and in the README. Its `version` equals `metadata.version` too; bump all three
 together.
 
 Facts about Enji Guard (the `https://guard.enji.ai/mcp` endpoint, the seven MCP tools, billing
