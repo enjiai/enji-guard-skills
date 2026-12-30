@@ -50,8 +50,11 @@ MCP, then say "use enji-guard-fix and fix the most important findings".
    codex mcp list
    ```
 
-   Cursor: add the entry to `~/.cursor/mcp.json`, keeping the other servers already in the
-   file, then open MCP settings, enable `enji-guard` and follow the sign-in prompt:
+   Cursor: the quickest way is the **Add to Cursor** link on the
+   [Enji Guard MCP page](https://guard.enji.ai/mcp/). It opens Cursor with the server entry
+   ready to confirm; then follow the sign-in prompt. To add the server by hand, add the entry
+   to `~/.cursor/mcp.json`, keeping the other servers already in the file, then open MCP
+   settings, enable `enji-guard` and follow the sign-in prompt:
 
    ```json
    {
